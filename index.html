@@ -149,9 +149,11 @@ function glav(vs){
  $("glav").textContent=p.join(" ");$("glav").hidden=!p.length;
 }
 function plan(){
- const n=Date.now()/1e3,x=(D.plan||[]).filter(p=>p.t>n&&(F.ch==="all"||p.ch===F.ch)).sort((a,b)=>a.t-b.t).slice(0,6),nm=Object.fromEntries(D.channels.map(c=>[c.key,c.name]));
+ const n=Date.now()/1e3,nm=Object.fromEntries(D.channels.map(c=>[c.key,c.name])),G={},hm=t=>dt(t,1).split(", ")[1];
+ for(const p of(D.plan||[]).filter(p=>p.t>n&&(F.ch==="all"||p.ch===F.ch)).sort((a,b)=>a.t-b.t)){const k=dt(p.t)+p.ch+p.name;(G[k]=G[k]||{...p,when:[]}).when.push(...p.pf.map(q=>q==="ig"?"Instagram вечером":PF[q]+" "+hm(p.t)))}
+ const x=Object.values(G).slice(0,6);
  $("skoro").hidden=!x.length;
- $("plan").replaceChildren(...x.map(p=>el("li",{},el("span",{class:"nm"},p.name),el("span",{class:"sub"},dt(p.t,1)+", "+p.pf.map(k=>PF[k]).join(" и ")),el("span",{class:"sub"},el("span",{class:"dot",style:"background:"+col(p.ch)}),nm[p.ch]))));
+ $("plan").replaceChildren(...x.map(p=>el("li",{},el("span",{class:"nm"},p.name),el("span",{class:"sub"},dt(p.t)+": "+p.when.join(", ")),el("span",{class:"sub"},el("span",{class:"dot",style:"background:"+col(p.ch)}),nm[p.ch]))));
 }
 function card(c){
  const vs=vids(c.key),r=[];
