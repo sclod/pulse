@@ -275,7 +275,7 @@ def svesti(rows):
             key = best[1]
         if not key or (key in out and v["pf"] in out[key]["pf"]): key = f"{v['pf']}:{v['id']}"
         r = out.setdefault(key, dict(key=key, ch=v["ch"], name=(k or {}).get("name"), title=v["title"] or "без подписи", pf={}))
-        r["pf"][v["pf"]] = {a: v[a] for a in ("id", "url", "pub", "sec", "views", "likes", "comments", "d1", "d7", "h", "r")}
+        r["pf"][v["pf"]] = {a: v[a] for a in ("id", "url", "pub", "sec", "views", "likes", "comments", "d1", "d7", "h", "r", "dc")}
     return list(out.values())
 
 
@@ -290,6 +290,22 @@ def skorost(sn, pub, t):
     else: v0, t0 = s[0][1], s[0][0]
     if t - t0 < (3600 if pub and t0 == pub else 3 * 3600): return None
     return round((s[-1][1] - v0) * 3600 / (t - t0), 1)
+
+
+def po_chasam(sn, pub, start, h0, n=48):
+    """Сколько просмотров добавилось в каждый из n часов начиная с h0. start — начало сбора: у роликов старше него первый замер не прирост."""
+    out, prev = [0.0] * n, None
+    def plus(t, x):
+        i = (t - h0) // 3600
+        if 0 <= i < n: out[i] += x
+    for t, v, *_ in sn:
+        if v is None: continue
+        if prev is not None: plus(t, v - prev)
+        elif pub and start <= pub < t:                                    # новый ролик: первый замер делим поровну на часы от выхода
+            k = (t - pub) // 3600 + 1
+            for j in range(k): plus(t - j * 3600, v / k)
+        prev = v
+    return out
 
 
 def ryad(sn, pub, n=48):
@@ -317,7 +333,7 @@ def svodka():
             x = st.get(p) or {}
             if x.get("err") and "отказала" not in x["err"] and x.get("ok") and now - x["ok"] < 3 * CYCLE[p] + 600: x["err"] = None
         start = dict(c.execute("SELECT pf,MIN(t) FROM vsnap GROUP BY pf").fetchall())
-        rows = []
+        rows, h0, chasy = [], (now // 3600 - 47) * 3600, {}
         for pf, i, ch, title, pub, sec, url in c.execute("SELECT * FROM vid").fetchall():
             if ch not in CFG["channels"]: continue
             sn = c.execute("SELECT t,views,likes,comments FROM vsnap WHERE pf=? AND id=? ORDER BY t", (pf, i)).fetchall()
@@ -332,6 +348,9 @@ def svodka():
                 else:
                     first = next((s for s in sn if s[1] is not None), None)
                     v[name] = v["views"] - first[1] if first else None    # истории меньше периода: прирост с начала сбора
+            k = [s for s in sn if s[3] is not None]                       # новые комментарии за сутки
+            v["dc"] = k[-1][3] - (next((s[3] for s in reversed(k) if s[0] <= now - DAY), 0 if pub and pub >= start[pf] else k[0][3])) if k else None
+            chasy[ch] = [a + b for a, b in zip(chasy.get(ch) or [0] * 48, po_chasam(sn, pub, start[pf], h0))]
             v["h"], v["r"] = skorost(sn, pub, (st.get(pf) or {}).get("ok") or sn[-1][0]), ryad(sn, pub)
             rows.append(v)
         subs = {}
@@ -340,8 +359,8 @@ def svodka():
             f = lambda days: s[-1][1] - next((x[1] for x in reversed(s) if x[0] <= now - days * DAY), s[0][1])
             subs.setdefault(ch, {})[pf] = dict(n=s[-1][1], d1=f(1), d7=f(7))
     ids = {v["id"] for v in rows}
-    return dict(now=now, ig_tochno=all(k in toch for k, x in CFG["channels"].items() if x.get("ig")), plan=plan, hearts=hearts, status=st, start=start, subs=subs, daily=daily, deep={k: v for k, v in deep.items() if k in ids},
-                channels=[dict(key=k, name=x["name"], pause=bool(x.get("pause")), logo=x.get("logo"), links={p: x[p] for p in ("yt", "tt", "ig") if x.get(p)})
+    return dict(now=now, hours=dict(t0=h0, ch={k: [max(0, round(x)) for x in v] for k, v in chasy.items()}), ig_tochno=all(k in toch for k, x in CFG["channels"].items() if x.get("ig")), plan=plan, hearts=hearts, status=st, start=start, subs=subs, daily=daily, deep={k: v for k, v in deep.items() if k in ids},
+                channels=[dict(key=k, name=x["name"], pause=bool(x.get("pause")), about=x.get("about"), logo=x.get("logo"), links={p: x[p] for p in ("yt", "tt", "ig") if x.get(p)})
                           for k, x in CFG["channels"].items()], videos=svesti(rows))
 
 
@@ -368,6 +387,8 @@ def tekst(d):
             g = lambda p: (f"{v['pf'][p]['views']} (+{v['pf'][p]['d1']})" if p in v["pf"] else "—")
             y = v["pf"].get("yt") or {}; q = d["deep"].get(y.get("id")) or {}
             o.append(f"{v['name'] or v['title'][:40]} | {g('yt')} | {g('tt')} | {g('ig')} | {y['h'] if y.get('h') is not None else '—'} | {q.get('avgp', '—')} | {q.get('s3', '—')} | {y.get('likes', '—')}")
+    k = [f"{v['name'] or v['title'][:40]} ({PF[p]}) +{x['dc']}" for v in d["videos"] for p, x in v["pf"].items() if (x.get("dc") or 0) > 0]
+    if k: o.append("\nНовые комментарии за сутки: " + "; ".join(k))
     ig = [(v, d["deep"].get(v["pf"]["ig"]["id"])) for v in d["videos"] if "ig" in v["pf"]]
     if any(q for _, q in ig):
         o.append("\n## Instagram подробно\nролик | просмотры | охват | сохранили | переслали | смотрят в среднем, с | ушли в первые 3 с, %")
