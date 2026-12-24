@@ -1,0 +1,13 @@
+# Таймер: среда «pauza» держит задание 30 минут (машина в это время не занята), потом запускает следующий сбор.
+name: povtor
+on: {workflow_dispatch: }
+permissions: {actions: write}
+concurrency: {group: povtor, cancel-in-progress: true}
+jobs:
+  zhdat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: {name: pauza}
+    steps:
+      - run: gh workflow run sbor.yml -R "$GITHUB_REPOSITORY" --ref main
+        env: {GH_TOKEN: "${{ github.token }}"}
