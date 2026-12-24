@@ -136,8 +136,8 @@ function draw(){
  glav(vs);plan();days();table();
  $("notes").replaceChildren(
   ...(malo()?[el("p",{},malo())]:[]),
-  el("p",{},"Instagram посторонним показывает меньше просмотров, чем в приложении, примерно вдвое. Подписчиков он не отдаёт."),
-  el("p",{},"Сайт обновляется сам примерно раз в час, компьютер для этого не нужен. Instagram и TikTok — раз в два часа."),
+  ...(D.ig_tochno?[]:[el("p",{},"Instagram посторонним показывает меньше просмотров, чем в приложении, примерно вдвое. Подписчиков он не отдаёт.")]),
+  el("p",{},"Сайт обновляется сам примерно раз в час, компьютер для этого не нужен. "+(D.ig_tochno?"TikTok":"Instagram и TikTok")+" — раз в два часа."),
   el("p",{},"Просмотры по дням и удержание YouTube считает с опозданием на 2–3 дня."));
 }
 function glav(vs){
@@ -206,10 +206,11 @@ function table(){
  const ov=vs.find(v=>v.key===F.open);if(ov){if($("curve"))curve($("curve"),deep(ov).curve);if($("rost"))rost($("rost"),ov)}
 }
 function more(v,q){
- const y=v.pf.yt||{},b=(t,x)=>x==null?null:el("span",{},el("b",{},x)," "+t);
+ const y=v.pf.yt||{},g=D.deep[(v.pf.ig||{}).id],b=(t,x)=>x==null?null:el("span",{},el("b",{},x)," "+t);
  return el("div",{},v.name?el("div",{class:"muted"},v.title):null,
   el("div",{class:"facts"},Object.keys(PF).filter(p=>v.pf[p]).map(p=>el("a",{href:v.pf[p].url,target:"_blank",rel:"noopener noreferrer"},"Открыть в "+PF[p]))),
   el("div",{class:"facts"},b("лайков"+(v.pf.tt?" без TikTok":""),num(vsum(v,"likes"))),b("комментариев",num(vsum(v,"comments"))),b("подписались с YouTube",q.gained),b("репостов на YouTube",q.shares),q.avg!=null?b("смотрят в среднем"+(y.sec?" из "+y.sec+" с":""),q.avg+" с"):null,b("остались на 3-й секунде",q.s3!=null?q.s3+"%":null),b("досмотрели до конца",q.end!=null?q.end+"%":null)),
+  g?el("div",{class:"facts"},b("охват в Instagram",g.reach!=null?num(g.reach):null),b("сохранили",g.saved),b("переслали",g.shares),b("смотрят в среднем",g.avg!=null?g.avg+" с":null),b("ушли в первые 3 секунды",g.skip!=null?g.skip+"%":null)):null,
   q.drops&&q.drops.length?el("div",{class:"muted"},"Сильнее всего уходят: "+q.drops.join("; ")):null,
   Object.values(v.pf).some(x=>(x.r||[]).length>2)?el("div",{},el("div",{class:"muted",style:"margin-top:10px"},"Как набирались просмотры"),el("div",{class:"plot",id:"rost"})):null,
   q.curve?el("div",{},el("div",{class:"muted",style:"margin-top:14px"},"Сколько зрителей остаётся, по секундам. Больше 100% значит, что пересматривают."),el("div",{class:"plot",id:"curve"})):el("div",{class:"muted"},"Кривой удержания пока нет: YouTube строит её через 2–3 дня после выхода."));

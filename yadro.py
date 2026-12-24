@@ -6,8 +6,8 @@
 python3 run.py            — сервер и сбор
 python3 run.py odin       — один круг сбора и выход (проверка)
 """
-import contextlib, hmac, json, os, random, re, secrets, socket, sqlite3, sys, threading, time
-import urllib.error, urllib.request
+import calendar, contextlib, hmac, json, os, random, re, secrets, socket, sqlite3, sys, threading, time
+import urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -128,6 +128,55 @@ def parse_ig_views(html):
     return int(m.group(1)) if m else None
 
 
+IG = {}                               # ключи официального доступа Instagram: {канал: ключ}
+META, VER = "https://graph.instagram.com/", "v27.0/"
+
+
+def graph(put, pauza=(3, 6), ver=VER, **a):
+    """Запрос к Meta. В тексте ошибки нет адреса: в адресе лежит ключ."""
+    for n in (1, 2):
+        try:
+            with urllib.request.urlopen(META + ver + put + "?" + urllib.parse.urlencode(a), timeout=25) as x: return json.loads(x.read())
+        except urllib.error.HTTPError as e:
+            try: k = json.loads(e.read())["error"].get("code")
+            except Exception: k = e.code
+            if e.code < 500 or n == 2: raise ValueError("ключ Instagram больше не действует" if k == 190 else f"Meta ответила ошибкой {k}") from None
+        except (OSError, ValueError):
+            if n == 2: raise ValueError("Meta не ответила") from None
+        time.sleep(random.uniform(*pauza))
+
+
+def graph_prodlit(key): return graph("refresh_access_token", ver="", grant_type="ig_refresh_token", access_token=key)["access_token"]
+
+
+def ig_kto(key):
+    x = graph("me", fields="user_id,username,followers_count", access_token=key)
+    return x["data"][0] if x.get("data") else x
+
+
+def ig_api(key):
+    """Точные цифры своего аккаунта: просмотры как в приложении, подписчики и подробности роликов."""
+    me, vids, more = ig_kto(key), [], {}
+    for m in graph(f"{me['user_id']}/media", fields="id,caption,media_type,permalink,timestamp,like_count,comments_count", limit=50, access_token=key).get("data") or []:
+        i = m["permalink"].rstrip("/").split("/")[-1]                     # тот же короткий код, что и на странице: история общая
+        q = {}
+        if m.get("media_type") == "VIDEO":
+            for metric in ("views,reach,saved,shares,ig_reels_avg_watch_time,reels_skip_rate", "views"):
+                try: q = {x["name"]: x["values"][0]["value"] for x in graph(f"{m['id']}/insights", metric=metric, access_token=key).get("data") or [] if x.get("values")}; break
+                except ValueError as e:
+                    if "больше не" in str(e): raise
+        vids.append(dict(id=i, title=m.get("caption"), pub=calendar.timegm(time.strptime(m["timestamp"][:19], "%Y-%m-%dT%H:%M:%S")), views=q.get("views"),
+                         likes=m.get("like_count"), comments=m.get("comments_count"), url=f"https://www.instagram.com/reel/{i}/"))
+        w = {"reach": q.get("reach"), "saved": q.get("saved"), "shares": q.get("shares"),
+             "avg": round(q["ig_reels_avg_watch_time"] / 1000, 1) if q.get("ig_reels_avg_watch_time") else None,          # Meta отдаёт миллисекунды
+             "skip": round(q["reels_skip_rate"]) if q.get("reels_skip_rate") is not None else None}
+        if any(x is not None for x in w.values()): more[i] = w
+    return dict(subs=me.get("followers_count"), videos=vids, more=more)
+
+
+def ig_vse_tochno(): return all(k in IG for k, x in CFG["channels"].items() if x.get("ig"))
+
+
 def sbor(pf, pauza=(2, 6)):
     """Один круг по площадке. Возвращает текст ошибки или None."""
     errs, good, t, stop = [], [], int(time.time()), None
@@ -138,6 +187,8 @@ def sbor(pf, pauza=(2, 6)):
         try:
             if pf == "tt":
                 d = parse_tt(get(f"https://www.tiktok.com/embed/@{user}"))
+            elif key in IG:
+                d = ig_api(IG[key])
             else:
                 d = parse_ig(get(f"https://www.instagram.com/{user}/embed/"))
                 with db() as c:
@@ -151,6 +202,12 @@ def sbor(pf, pauza=(2, 6)):
                     v["views"] = parse_ig_views(get(f"https://www.instagram.com/reel/{i}/embed/captioned/"))
                 d["videos"] = list(byid.values())
             with db() as c:
+                if d.get("more") is not None:
+                    toch = kv(c, "ig_tochno") or []
+                    if key not in toch:                                     # прежние числа со страницы были занижены: без этого вышел бы ложный скачок
+                        c.execute("DELETE FROM vsnap WHERE pf='ig' AND id IN (SELECT id FROM vid WHERE pf='ig' AND ch=?)", (key,))
+                        kv(c, "ig_tochno", toch + [key])
+                    kv(c, "deep", {**(kv(c, "deep") or {}), **d["more"]})
                 save_subs(c, t, pf, key, d["subs"])
                 if pf == "tt": kv(c, "hearts", {**(kv(c, "hearts") or {}), key: d["likes"]})   # лайки TikTok отдаёт только суммой по аккаунту
                 for v in d["videos"]: save_video(c, t, pf, key, v)
@@ -255,7 +312,7 @@ def svodka():
     now = int(time.time())
     with db() as c:
         st, deep, daily, hearts = (kv(c, k) or {} for k in ("status", "deep", "daily", "hearts"))
-        plan = [x for x in kv(c, "plan") or [] if x["t"] > now - 3600]
+        plan = [x for x in kv(c, "plan") or [] if x["t"] > now - 3600]; toch = set(kv(c, "ig_tochno") or [])
         for p in CYCLE:                                                   # разовый сбой не показываем, долгий — да
             x = st.get(p) or {}
             if x.get("err") and "отказала" not in x["err"] and x.get("ok") and now - x["ok"] < 3 * CYCLE[p] + 600: x["err"] = None
@@ -283,7 +340,7 @@ def svodka():
             f = lambda days: s[-1][1] - next((x[1] for x in reversed(s) if x[0] <= now - days * DAY), s[0][1])
             subs.setdefault(ch, {})[pf] = dict(n=s[-1][1], d1=f(1), d7=f(7))
     ids = {v["id"] for v in rows}
-    return dict(now=now, plan=plan, hearts=hearts, status=st, start=start, subs=subs, daily=daily, deep={k: v for k, v in deep.items() if k in ids},
+    return dict(now=now, ig_tochno=all(k in toch for k, x in CFG["channels"].items() if x.get("ig")), plan=plan, hearts=hearts, status=st, start=start, subs=subs, daily=daily, deep={k: v for k, v in deep.items() if k in ids},
                 channels=[dict(key=k, name=x["name"], pause=bool(x.get("pause")), logo=x.get("logo"), links={p: x[p] for p in ("yt", "tt", "ig") if x.get(p)})
                           for k, x in CFG["channels"].items()], videos=svesti(rows))
 
@@ -311,7 +368,11 @@ def tekst(d):
             g = lambda p: (f"{v['pf'][p]['views']} (+{v['pf'][p]['d1']})" if p in v["pf"] else "—")
             y = v["pf"].get("yt") or {}; q = d["deep"].get(y.get("id")) or {}
             o.append(f"{v['name'] or v['title'][:40]} | {g('yt')} | {g('tt')} | {g('ig')} | {y['h'] if y.get('h') is not None else '—'} | {q.get('avgp', '—')} | {q.get('s3', '—')} | {y.get('likes', '—')}")
-    o.append("\nInstagram наружу отдаёт меньше просмотров, чем показывает в приложении (примерно вдвое).")
+    ig = [(v, d["deep"].get(v["pf"]["ig"]["id"])) for v in d["videos"] if "ig" in v["pf"]]
+    if any(q for _, q in ig):
+        o.append("\n## Instagram подробно\nролик | просмотры | охват | сохранили | переслали | смотрят в среднем, с | ушли в первые 3 с, %")
+        o += [f"{v['name'] or v['title'][:40]} | {v['pf']['ig']['views']} | " + " | ".join(str(q[a]) if q.get(a) is not None else "—" for a in ("reach", "saved", "shares", "avg", "skip")) for v, q in ig if q]
+    if not d.get("ig_tochno"): o.append("\nInstagram наружу отдаёт меньше просмотров, чем показывает в приложении (примерно вдвое).")
     return "\n".join(o)
 
 

@@ -20,7 +20,7 @@ jobs:
           mkdir -p hist
           if git ls-remote --exit-code origin data >/dev/null; then git fetch -q --depth 1 origin data && git archive FETCH_HEAD | tar -x -C hist; fi
       - name: collect
-        env: {KLYUCHI: "${{ secrets.KLYUCHI }}", YT_TOKENS: "${{ secrets.YT_TOKENS }}"}
+        env: {KLYUCHI: "${{ secrets.KLYUCHI }}", YT_TOKENS: "${{ secrets.YT_TOKENS }}", IG_TOKENS: "${{ secrets.IG_TOKENS }}"}
         run: python sbor.py hist site
       - name: save
         run: |

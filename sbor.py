@@ -10,7 +10,7 @@ import shifr
 HERE = Path(__file__).resolve().parent
 
 
-def krug(proshloe, sayt, S, D, tokens):
+def krug(proshloe, sayt, S, D, tokens, ig=None):
     tmp = Path(tempfile.mkdtemp())
     with tarfile.open(fileobj=io.BytesIO(shifr.otkryt(S, (HERE / "nastroyki.enc").read_bytes()))) as t: t.extractall(tmp, filter="data")
     os.environ["STATA_CFG"], os.environ["STATA_DATA"] = str(tmp), str(tmp / "data")
@@ -18,7 +18,7 @@ def krug(proshloe, sayt, S, D, tokens):
     if (proshloe / "stata.enc").exists(): (tmp / "data" / "stata.db").write_bytes(shifr.otkryt(S, (proshloe / "stata.enc").read_bytes()))
     elif os.environ.get("NOVAYA") != "1": raise RuntimeError("history missing")      # не начинать историю заново молча
     import yadro as r, yt
-    r.init(); now = int(time.time()); ch = r.CFG["channels"]; itog = {}
+    r.IG = ig or {}; r.init(); now = int(time.time()); ch = r.CFG["channels"]; itog = {}
 
     # 1. сервер: TikTok и то, что прислал компьютер
     try:
@@ -60,9 +60,9 @@ def krug(proshloe, sayt, S, D, tokens):
         r.kv(c, "status", st)
     itog["youtube"] = "ok" if not y["err"] else ",".join(sorted({"login" if "вход" in e else e.split()[-1] for _, e in y["err"]}))
 
-    # 3. Instagram: раз в два часа, после отказа — пауза
+    # 3. Instagram: с ключами Meta — каждый круг, без них — страница раз в два часа, после отказа — пауза
     s = st.get("ig") or {}
-    if now >= max(s.get("try", 0) + r.CYCLE["ig"] - 900, s.get("until") or 0): itog["instagram"] = "ok" if not r.sbor("ig") else "retry later"
+    if now >= (s.get("try", 0) + 1200 if r.ig_vse_tochno() else max(s.get("try", 0) + r.CYCLE["ig"] - 900, s.get("until") or 0)): itog["instagram"] = "ok" if not r.sbor("ig") else "retry later"
     else: itog["instagram"] = "skip"
 
     sv = r.svodka()
@@ -81,8 +81,8 @@ def novye_subs(r, c, x):
 
 if __name__ == "__main__":
     try:
-        k = json.loads(os.environ["KLYUCHI"]); t = json.loads(os.environ.get("YT_TOKENS") or "{}")
-        itog, _ = krug(Path(sys.argv[1]), Path(sys.argv[2]), shifr.raz(k["S"]), shifr.raz(k["D"]), t)
+        k = json.loads(os.environ["KLYUCHI"]); t, g = (json.loads(os.environ.get(x) or "{}") for x in ("YT_TOKENS", "IG_TOKENS"))
+        itog, _ = krug(Path(sys.argv[1]), Path(sys.argv[2]), shifr.raz(k["S"]), shifr.raz(k["D"]), t, g)
         print(" | ".join(f"{a}: {b}" for a, b in itog.items()))
     except Exception as e:
         print("error:", type(e).__name__, "line", traceback.extract_tb(e.__traceback__)[-1].lineno); sys.exit(1)
