@@ -106,7 +106,7 @@ const dt=(t,h)=>{const d=new Date(t*1e3);return d.getDate()+" "+MES[d.getMonth()
 const slovo=(n,a,b,c)=>{const x=n%100,y=n%10;return x>10&&x<20?c:y===1?a:y>1&&y<5?b:c};
 const vids=c=>D.videos.filter(v=>(c||F.ch)==="all"||v.ch===(c||F.ch));
 const vsum=(v,k)=>sum(Object.values(v.pf),x=>x[k]);
-const delta=n=>el("span",{class:"d"+(n?"":" z")},plus(n));
+const delta=n=>el("span",{class:"d"+(n>0?"":" z")},plus(n));
 function perText(){return F.per==="d1"?"за сутки":"за 7 дней"}
 function malo(){const s=Math.min(...Object.values(D.start));return D.now-s<(F.per==="d1"?86400:7*86400)?"Прирост пока неполный: счёт ведём с "+dt(s,1)+". У роликов, вышедших раньше, он считается от этого времени.":""}
 function subs(c,k){return sum(Object.values(D.subs[c]||{}),x=>x[k])}
@@ -142,7 +142,7 @@ function draw(){
 }
 function glav(vs){
  const a=vs.map(v=>({v,d:vsum(v,F.per),h:(v.pf.yt||{}).h})).filter(x=>x.d>0).sort((x,y)=>y.d-x.d),t=x=>x.v.name||x.v.title,p=[];
- if(a[0])p.push("Больше всех "+(F.per==="d1"?"за сутки":"за неделю")+" набрал «"+t(a[0])+"»: "+plus(a[0].d)+".");
+ if(a[0])p.push((F.per==="d1"?"Лучший за сутки":"Лучший за неделю")+": «"+t(a[0])+"», "+plus(a[0].d)+".");
  const g=vs.filter(v=>(v.pf.yt||{}).h>=10).sort((x,y)=>y.pf.yt.h-x.pf.yt.h);
  if(g.length)p.push("Сейчас на YouTube "+(g.length>1?"растут":"растёт")+": "+g.slice(0,3).map(v=>"«"+(v.name||v.title)+"», "+num(Math.round(v.pf.yt.h))+" в час").join("; ")+".");
  else if(vs.some(v=>(v.pf.yt||{}).h!=null))p.push("На YouTube все ролики сейчас стоят, меньше 10 просмотров в час.");

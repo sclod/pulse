@@ -63,6 +63,7 @@ def save_video(c, t, pf, ch, v):
     new = (v.get("views"), v.get("likes"), v.get("comments"))
     old = c.execute("SELECT views,likes,comments,t FROM vsnap WHERE pf=? AND id=? ORDER BY t DESC LIMIT 1", (pf, v["id"])).fetchone()
     if old and t <= old[3]: return                                          # пришло старее, чем уже есть
+    if old and v.get("lenta") and None not in (new[0], old[0]) and new[0] < old[0]: new = old[:2] + (new[2],)   # лента YouTube отстаёт от API: назад не откатываем
     if old: old = old[:3]; new = tuple(n if n is not None else o for n, o in zip(new, old))   # площадка не дала число — держим прежнее
     if new != old: c.execute("INSERT INTO vsnap VALUES(?,?,?,?,?,?)", (t, pf, v["id"], *new))
 

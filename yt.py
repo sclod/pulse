@@ -51,7 +51,7 @@ def lenta(cid):
     for e in re.findall(r"<entry>(.*?)</entry>", _get(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}"), re.S):
         g = lambda p: (re.search(p, e, re.S) or [None, None])[1]
         out.append(dict(id=g(r"<yt:videoId>(.*?)<"), title=html.unescape(g(r"<title>(.*?)</title>")), pub=unix(g(r"<published>(.*?)<")), sec=None, views=int(g(r'views="(\d+)"')),
-                        likes=int(g(r'starRating count="(\d+)"') or 0), comments=None, url=g(r'<link rel="alternate" href="(.*?)"')))
+                        likes=int(g(r'starRating count="(\d+)"') or 0), comments=None, lenta=True, url=g(r'<link rel="alternate" href="(.*?)"')))
     return dict(subs=None, videos=out)
 
 
