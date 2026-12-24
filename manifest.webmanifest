@@ -1,0 +1,1 @@
+{"name": "Наши каналы", "short_name": "Каналы", "start_url": "./", "display": "standalone", "background_color": "#111111", "theme_color": "#111111", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

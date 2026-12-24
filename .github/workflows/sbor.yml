@@ -1,0 +1,35 @@
+name: sbor
+on:
+  schedule: [{cron: "17 * * * *"}]
+  workflow_dispatch:
+  push: {branches: [main]}
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: {group: sbor, cancel-in-progress: false}
+jobs:
+  sbor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: {name: github-pages}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q cryptography==48.0.1
+      - name: history
+        run: |
+          mkdir -p hist
+          if git ls-remote --exit-code origin data >/dev/null; then git fetch -q --depth 1 origin data && git archive FETCH_HEAD | tar -x -C hist; fi
+      - name: collect
+        env: {KLYUCHI: "${{ secrets.KLYUCHI }}", YT_TOKENS: "${{ secrets.YT_TOKENS }}"}
+        run: python sbor.py hist site
+      - name: save
+        run: |
+          cp index.html vhod.json manifest.webmanifest icon.png site/
+          cd hist && git init -q -b data && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -A && git commit -qm data
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$T" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" data
+        env: {T: "${{ github.token }}"}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - uses: actions/deploy-pages@v4
