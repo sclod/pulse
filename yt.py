@@ -55,6 +55,9 @@ def lenta(cid):
     return dict(subs=None, videos=out)
 
 
+def svoy(tok): return ((api(tok, "channels", part="id", mine="true").get("items") or [{}])[0]).get("id")
+
+
 def krivaya(rows, sec):
     """rows: [доля ролика, доля зрителей]. Удержание на 3-й секунде, в конце и три самых резких ухода."""
     pts = [(x[0] * sec, x[1]) for x in rows]
@@ -99,7 +102,10 @@ def vse(channels, tokens, deep):
             try:
                 tok = vhod(t); x = kanal(tok, cid)
                 for y in x["plan"]: y["ch"] = key
-                if deep and own: x["daily"], x["deep"] = podrobno(tok, x["videos"])
+                if deep and own:
+                    if svoy(tok) == cid: x["daily"], x["deep"] = podrobno(tok, x["videos"])
+                    else:                                                 # удержание YouTube отдаёт только по каналу входа: чужое сюда не пишем
+                        with last: errs.append((key, "вход сделан не в тот канал"))
                 return key, x
             except Exception as e:
                 with last: errs.append((key, "нужен новый вход в YouTube" if getattr(e, "code", 0) in (400, 401) else type(e).__name__))
