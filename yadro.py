@@ -275,7 +275,7 @@ def svesti(rows):
             key = best[1]
         if not key or (key in out and v["pf"] in out[key]["pf"]): key = f"{v['pf']}:{v['id']}"
         r = out.setdefault(key, dict(key=key, ch=v["ch"], name=(k or {}).get("name"), title=v["title"] or "без подписи", pf={}))
-        r["pf"][v["pf"]] = {a: v[a] for a in ("id", "url", "pub", "sec", "views", "likes", "comments", "d1", "d7", "h", "r", "dc")}
+        r["pf"][v["pf"]] = {a: v[a] for a in ("id", "url", "pub", "sec", "views", "likes", "comments", "d1", "d7", "h", "r", "dc", "st")}
     return list(out.values())
 
 
@@ -315,6 +315,19 @@ def ryad(sn, pub, n=48):
     return s if len(s) <= n else [s[round(i * (len(s) - 1) / (n - 1))] for i in range(n)]
 
 
+def nachalo(sn, pub, t, n=48):
+    """Просмотры к каждому часу первых двух суток: [0 ч, 1 ч, ...]. None, если первый замер был позже трёх часов от выхода."""
+    s = [(x[0], x[1]) for x in sn if x[1] is not None]
+    if not s or not pub or not 0 <= s[0][0] - pub <= 3 * 3600: return None
+    s.insert(0, (pub, 0)); t = max(t, s[-1][0]); out, i = [], 0
+    for h in range(min(n, (t - pub) // 3600) + 1):
+        x = pub + h * 3600
+        while i + 1 < len(s) and s[i + 1][0] <= x: i += 1
+        (t0, v0), (t1, v1) = s[i], s[min(i + 1, len(s) - 1)]
+        out.append(round(v0 + (v1 - v0) * (x - t0) / (t1 - t0)) if t1 > t0 else v0)
+    return out
+
+
 def syroe():
     """Последние числа и служебное как есть: это забирает сборщик на GitHub."""
     with db() as c:
@@ -352,6 +365,7 @@ def svodka():
             v["dc"] = k[-1][3] - (next((s[3] for s in reversed(k) if s[0] <= now - DAY), 0 if pub and pub >= start[pf] else k[0][3])) if k else None
             chasy[ch] = [a + b for a, b in zip(chasy.get(ch) or [0] * 48, po_chasam(sn, pub, start[pf], h0))]
             v["h"], v["r"] = skorost(sn, pub, (st.get(pf) or {}).get("ok") or sn[-1][0]), ryad(sn, pub)
+            v["st"] = nachalo(sn, pub, (st.get(pf) or {}).get("ok") or sn[-1][0]) if pf == "yt" and not (sec or 0) > 180 else None
             rows.append(v)
         subs = {}
         for pf, ch in c.execute("SELECT DISTINCT pf,ch FROM csnap").fetchall():

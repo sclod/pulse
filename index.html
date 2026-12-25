@@ -8,11 +8,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: https://i.ytimg.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <title>Наши каналы</title>
+<script>try{const t=JSON.parse(localStorage.getItem("tema"));if(t)document.documentElement.dataset.t=t}catch(e){}</script>
 <style>
 :root{color-scheme:light;--page:#fff;--side:#f4f5f6;--ink:#17181a;--ink2:#62656a;--line:#e3e5e8;--soft:#eceef0;--up:#006c10;--warn:#8a5a00;--warnbg:#fff4d9;
  --c0:#257de0;--c1:#f47230;--c2:#00b894;--c3:#9a4fd6;--c4:#8b8b87}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#191919;--side:#222;--ink:#efefef;--ink2:#a3a3a3;--line:#343434;--soft:#2c2c2c;--up:#2fbf47;--warn:#fbb315;--warnbg:#2c2410;
+@media (prefers-color-scheme:dark){:root:not([data-t=light]){color-scheme:dark;--page:#191919;--side:#222;--ink:#efefef;--ink2:#a3a3a3;--line:#343434;--soft:#2c2c2c;--up:#2fbf47;--warn:#fbb315;--warnbg:#2c2410;
  --c0:#338ced;--c1:#e76624;--c2:#00a888;--c3:#a35fd9;--c4:#7a7a77}}
+:root[data-t=dark]{color-scheme:dark;--page:#191919;--side:#222;--ink:#efefef;--ink2:#a3a3a3;--line:#343434;--soft:#2c2c2c;--up:#2fbf47;--warn:#fbb315;--warnbg:#2c2410;
+ --c0:#338ced;--c1:#e76624;--c2:#00a888;--c3:#a35fd9;--c4:#7a7a77}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 "Segoe UI Variable Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -36,6 +39,7 @@ h2{font-size:19px;line-height:1.3;font-weight:650;margin:0}
 #navch a{font-size:15px;padding:6px 12px 6px 10px;gap:10px}
 #navch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .logo{width:26px;height:26px;border-radius:50%;flex:none;background:var(--soft)}
+.tema{margin-bottom:12px}.tema .seg{margin-top:4px}.tema .seg button{font-size:13px;padding:5px 9px}
 .bukva{display:grid;place-items:center;font-size:13px;font-weight:650;color:var(--ink2)}
 .niz{margin-top:auto;padding:20px 12px 0;font-size:13px;color:var(--ink2)}.niz p{margin:0 0 2px}
 main{padding:28px 40px 64px;max-width:1160px;width:100%}
@@ -148,7 +152,7 @@ tr.v{cursor:pointer}tr.v:hover td{background:var(--side)}
  .rolik{grid-template-columns:108px minmax(0,1fr);gap:20px 18px}.rolik>img,.rolik>.net{border-radius:10px}.rolik .shir{grid-column:1/-1}
  .rolik .big{font-size:40px}.facts{grid-template-columns:1fr 1fr}
 }
-@media (max-width:380px){.top .seg button{padding:6px 10px}th,td{padding-left:8px}th,.d.z{white-space:normal}.kn{gap:8px}.kn .logo{width:28px;height:28px}th,.d,.sub{font-size:13px}}
+@media (max-width:380px){#sort .seg button{font-size:13px;padding:7px 1px}.top .seg button{padding:6px 10px}th,td{padding-left:8px}th,.d.z{white-space:normal}.kn{gap:8px}.kn .logo{width:28px;height:28px}th,.d,.sub{font-size:13px}}
 </style>
 </head>
 <body>
@@ -157,9 +161,9 @@ tr.v{cursor:pointer}tr.v:hover td{background:var(--side)}
 <label>Пароль<input id="parol" name="password" type="password" autocomplete="current-password" required></label>
 <button id="voyti">Войти</button><div id="oshibka" role="alert"></div></form>
 <div id="app" hidden>
-<nav id="side" aria-label="Разделы"><div class="brand">Наши каналы</div><div id="razd"></div><div class="niz"><div class="fresh"></div><button class="lnk vyyti" type="button">Выйти</button></div></nav>
+<nav id="side" aria-label="Разделы"><div class="brand">Наши каналы</div><div id="razd"></div><div class="niz"><div class="tema"></div><div class="fresh"></div><button class="lnk vyyti" type="button">Выйти</button></div></nav>
 <main><div id="nazad"></div><div class="top"><div><span id="hlogo"></span><h1 id="h1" tabindex="-1"></h1></div><div class="seg" id="fper" role="group" aria-label="За какое время считать прирост"></div></div>
-<div id="warn"></div><div id="page"></div><footer id="foot"><div class="fresh"></div><button class="lnk vyyti" type="button">Выйти</button></footer></main>
+<div id="warn"></div><div id="page"></div><footer id="foot"><div class="tema"></div><div class="fresh"></div><button class="lnk vyyti" type="button">Выйти</button></footer></main>
 </div>
 <script>
 "use strict";
@@ -209,12 +213,16 @@ function draw(){
  if(!P[r]||r==="kanal"&&!kan(k)||r==="rolik"&&!D.videos.some(v=>v.key===k)||r==="roliki"&&k&&!kan(k)){r="";k=""}
  menu(r,k);trevogi();POSLE=[];$("nazad").replaceChildren();$("hlogo").replaceChildren();
  const st=D.status;for(const f of document.querySelectorAll(".fresh"))f.replaceChildren(el("p",{},"Цифры обновлены:"),...Object.keys(PF).map(p=>el("p",{},PF[p]+" "+ago((st[p]||{}).ok))));
+ temy();
  $("fper").hidden=r==="plan"||r==="dengi";
  $("fper").replaceChildren(...[["d1","За сутки"],["d7","За 7 дней"]].map(([v,t])=>el("button",{type:"button","aria-pressed":String(F.per===v),on:{click(){F.per=v;draw()}}},t)));
  const t=P[r](k);$("h1").textContent=t[0];document.title=r?t[0]+" | Наши каналы":"Наши каналы";$("page").replaceChildren(...t.slice(1).flat().filter(Boolean));
  for(const f of POSLE)f();
 }
 addEventListener("hashchange",e=>{if(!D)return;const old=new URL(e.oldURL).hash||"#/",now=location.hash||"#/";MESTO[old]=scrollY;const nazad=/^#\/(rolik|kanal)\//.test(old)&&BYL===now;if(/^#\/rolik\//.test(now)&&!/^#\/rolik\//.test(old))OTKUDA=old;BYL=old;if(!nazad&&!/^#\/rolik\//.test(now))F.vse=false;draw();scrollTo(0,nazad?MESTO[now]||0:0);$("h1").focus({preventScroll:true})});
+function temy(){
+ const t=ls("tema")||"";for(const b of document.querySelectorAll(".tema"))b.replaceChildren("Тема сайта",el("div",{},el("div",{class:"seg",role:"group","aria-label":"Тема сайта"},[["","Авто"],["light","Светлая"],["dark","Тёмная"]].map(([k,n])=>el("button",{type:"button","aria-pressed":String(t===k),on:{click(){ls("tema",k);if(k)document.documentElement.dataset.t=k;else delete document.documentElement.dataset.t;temy()}}},n)))));
+}
 function trevogi(){
  const st=D.status,W=[],old=(p,h)=>{const o=(st[p]||{}).ok;return o&&D.now-o>h*3600};
  if((st.tt||{}).until>D.now&&old("tt",8))W.push("TikTok попросил не спешить с запросами. Цифры "+ago(st.tt.ok)+", следующая попытка после "+dt(st.tt.until,1)+".");
@@ -259,6 +267,10 @@ function obychno(v){
  const y=v.pf.yt;if(!y||y.sec>180)return null;const a=vids(v.ch).filter(x=>x!==v&&x.pf.yt&&!(x.pf.yt.sec>180)&&D.now-x.pf.yt.pub>2*86400).map(x=>x.pf.yt.views).sort((p,q)=>p-q);
  if(a.length<3)return null;const n=a.length,o=n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;return o?y.views/o:null;
 }
+// первые двое суток: v.pf.yt.st[ч] = просмотры к этому часу; сравниваем со всеми нашими шортсами
+const start=v=>(v.pf.yt||{}).st||[],sutki=v=>{const s=start(v),h=Math.min(24,s.length-1);return h>0?{h,n:s[h]}:null};
+function obStart(v,h){const a=D.videos.filter(x=>x!==v&&start(x).length>h).map(x=>start(x)[h]).sort((p,q)=>p-q),n=a.length;return n<3?null:n%2?a[(n-1)/2]:Math.round((a[n/2-1]+a[n/2])/2)}
+const chasov=h=>h+" "+slovo(h,"час","часа","часов");
 let BAZA=null,ushel=0;
 const snimok=()=>({t:D.now,v:Object.fromEntries(D.channels.map(c=>[c.key,[sum(vids(c.key),v=>vsum(v,"views")),subs(c.key,"n")]]))});
 const ls=(k,v)=>{try{return v===undefined?JSON.parse(localStorage.getItem(k)):localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
@@ -292,15 +304,15 @@ function kanal(k){
 
 // ---------- Ролики ----------
 function roliki(k){
- const S=[["new","Новые",v=>pub(v)],["per","Растут",v=>vsum(v,F.per)],["sum","Популярные",v=>vsum(v,"views")],["avgp","Досмотр",v=>deep(v).avgp??-1]],f=S.find(s=>s[0]===F.sort)[2],vs=vids(k).sort((a,b)=>f(b)-f(a)||pub(b)-pub(a)),n=15;
+ const S=[["new","Новые",v=>pub(v)],["per","Растут",v=>vsum(v,F.per)],["sum","Популярные",v=>vsum(v,"views")],["avgp","Досмотр",v=>deep(v).avgp??-1],["st","Старт",v=>(sutki(v)||{n:-1}).n]],f=S.find(s=>s[0]===F.sort)[2],vs=vids(k).sort((a,b)=>f(b)-f(a)||pub(b)-pub(a)),n=15;
  const rows=(F.vse?vs:vs.slice(0,n)).map(v=>{const x=obychno(v),q=deep(v),h=(v.pf.yt||{}).h;return el("tr",{class:"v",on:{click(e){if(!e.target.closest("a"))location.hash=rhref(v)}}},
-   el("td",{},el("div",{class:"rl"},kart(v),el("div",{},el("a",{class:"nm",href:rhref(v)},imya(v)),el("span",{class:"sub"},k?null:[dot(v.ch),cln(v.ch)+", "],dt(pub(v))),x>=2?el("span",{class:"raz"},"в "+raz(x)+" больше обычного"):null,F.sort==="avgp"&&q.avgp!=null?el("span",{class:"sub uz"},"Досмотр "+q.avgp+"%"):null))),
-   el("td",{},el("b",{},num(vsum(v,"views"))),delta(vsum(v,F.per))),...Object.keys(PF).map(p=>el("td",{class:"sh"},v.pf[p]?num(v.pf[p].views):"—")),el("td",{class:"sh"},h!=null?num(Math.max(0,Math.round(h))):"—"),el("td",{class:"sh"},q.avgp!=null?q.avgp+"%":"—"))});
+   el("td",{},el("div",{class:"rl"},kart(v),el("div",{},el("a",{class:"nm",href:rhref(v)},imya(v)),el("span",{class:"sub"},k?null:[dot(v.ch),cln(v.ch)+", "],dt(pub(v))),x>=2?el("span",{class:"raz"},"в "+raz(x)+" больше обычного"):null,F.sort==="avgp"&&q.avgp!=null?el("span",{class:"sub uz"},"Досмотр "+q.avgp+"%"):null,F.sort==="st"&&sutki(v)?el("span",{class:"sub uz"},"За "+(sutki(v).h<24?chasov(sutki(v).h):"первые сутки")+" "+num(sutki(v).n)):null))),
+   el("td",{},el("b",{},num(vsum(v,"views"))),delta(vsum(v,F.per))),...Object.keys(PF).map(p=>el("td",{class:"sh"},v.pf[p]?num(v.pf[p].views):"—")),el("td",{class:"sh"},F.sort==="st"?(sutki(v)?[num(sutki(v).n),sutki(v).h<24?el("span",{class:"sub"},"пока "+chasov(sutki(v).h)):null]:"—"):h!=null?num(Math.max(0,Math.round(h))):"—"),el("td",{class:"sh"},q.avgp!=null?q.avgp+"%":"—"))});
  return["Ролики",el("div",{class:"filt"},el("nav",{class:"chips","aria-label":"Канал"},el("a",{class:"t",href:"#/roliki","aria-current":k?null:"true"},"Все"),D.channels.map(c=>el("a",{href:"#/roliki/"+c.key,"aria-current":k===c.key?"true":null},logo(c),c.name))),
    el("div",{id:"sort"},el("div",{class:"seg",role:"group","aria-label":"Что показать первым"},S.map(([i,t])=>el("button",{type:"button","aria-pressed":String(F.sort===i),on:{click(){F.sort=i;draw()}}},t))))),
-  el("table",{},el("thead",{},el("tr",{},el("th",{},vs.length+" "+rolikov(vs.length)),el("th",{},"Всего"),...Object.values(PF).map(t=>el("th",{class:"sh"},t)),el("th",{class:"sh"},"В час"),el("th",{class:"sh"},"Досмотр"))),el("tbody",{},rows)),
+  el("table",{},el("thead",{},el("tr",{},el("th",{},vs.length+" "+rolikov(vs.length)),el("th",{},"Всего"),...Object.values(PF).map(t=>el("th",{class:"sh"},t)),el("th",{class:"sh"},F.sort==="st"?"Первые сутки":"В час"),el("th",{class:"sh"},"Досмотр"))),el("tbody",{},rows)),
   vs.length>n?el("button",{class:"lnk",type:"button",style:"font-size:15px;margin-top:8px",on:{click(){F.vse=!F.vse;draw()}}},F.vse?"Свернуть":"Показать ещё "+(vs.length-n)):null,
-  el("p",{class:"muted"},"Зелёным прирост "+perT()+". «В час» и «Досмотр» считаются по YouTube. Досмотр больше 100% значит, что ролик пересматривают.")];
+  el("p",{class:"muted"},F.sort==="st"?"Сколько просмотров ролик набрал на YouTube за первые сутки. Видно у тех, что вышли после 24 декабря: раньше замеров не было.":"Зелёным прирост "+perT()+". «В час» и «Досмотр» считаются по YouTube. Досмотр больше 100% значит, что ролик пересматривают.")];
 }
 function rolik(k){
  const v=D.videos.find(x=>x.key===k),y=v.pf.yt||{},q=deep(v),g=D.deep[(v.pf.ig||{}).id]||{},x=obychno(v),c=kan(v.ch),b=(t,z)=>z==null?null:el("div",{},el("b",{},z),el("span",{class:"muted"},t)),d=vsum(v,F.per);
@@ -315,10 +327,30 @@ function rolik(k){
     el("p",{class:"muted",style:"margin:0"},dot(v.ch),el("a",{href:"#/kanal/"+v.ch},c.name),", вышел "+dt(pub(v),1)+(y.sec?", длина "+(y.sec>180?Math.round(y.sec/60)+"\u00a0мин":y.sec+"\u00a0с"):"")),x>=2?el("span",{class:"raz"},"в "+raz(x)+" больше обычного"):null,
     el("div",{class:"sh",style:"margin-top:26px"},tab.cloneNode(true))),el("div",{class:"shir uz"},tab)),
   polno!==imya(v)?el("p",{class:"muted txt",style:"margin:20px 0 0"},"Полное название: "+polno):null,
+  blokStart(v),
   razdel("Как смотрят на YouTube",null,kak.length?el("div",{class:"facts"},kak):el("p",{class:"muted"},"YouTube ещё считает, обычно это 2–3 дня после выхода."),
    q.drops&&q.drops.length?el("p",{},"Сильнее всего уходят: "+q.drops.join("; ")+"."):null),
   q.curve?razdel("Сколько зрителей остаётся",null,r2,el("p",{class:"muted"},"По секундам. Больше 100% значит, что момент пересматривают.")):null,
   est?razdel("Как набирались просмотры",null,r1):null,vig.length?razdel("Instagram подробно",null,el("div",{class:"facts"},vig)):null];
+}
+
+function blokStart(v){
+ const s=start(v);if(s.length<2)return null;let h=Math.min(24,s.length-1);for(let i=h;i>0;i--)if(obStart(v,i)!=null){h=i;break}   // последний час, на котором есть с чем сравнить
+ const o=obStart(v,h),n=s[h],x=o?n/o:null,box=el("div",{class:"plot"}),dr=D.videos.filter(q=>q!==v&&start(q).length>1);POSLE.push(()=>grStart(box,v,dr));
+ return razdel("Старт на YouTube",null,el("p",{style:"margin:0 0 12px"},(h===24?"За первые сутки":h===1?"За первый час":"За первые "+chasov(h))+": ",el("b",{},num(n))," "+prosm(n<1e4?n:5)+".",x!=null?[" У других наших роликов к этому времени обычно "+num(o)+". ",el("b",{class:x>=1.15?"up":null},x>=1.15?(x>=1.95?"Старт в "+raz(x)+" лучше обычного.":"Старт немного лучше обычного."):x>.87?"Старт обычный.":x>.51?"Старт немного слабее обычного.":n?"Старт в "+raz(o/n)+" слабее обычного.":"Старт слабый.")]:null),
+  dr.length?el("div",{class:"leg"},el("span",{},el("i",{style:"border-color:"+col(v.ch)+";border-top-width:3px"}),"Этот ролик"),el("span",{},el("i",{style:"border-color:var(--c4)"}),"Другие наши ролики")):null,box);
+}
+function grStart(box,v,dr){
+ const s0=start(v),W=Math.max(260,box.clientWidth),H=200,L=46,B=24,T=10,R=8,all=[...dr.map(start),s0],mh=Math.max(6,Math.min(48,Math.max(...all.map(s=>s.length-1)))),top=nice(Math.max(4,...all.flat())),x=h=>L+(W-L-R)*h/mh,y=n=>T+(H-T-B)*(1-n/top);
+ const s=sv("svg",{viewBox:`0 0 ${W} ${H}`,height:H,role:"img","aria-label":"Просмотры по часам от выхода, этот ролик и другие"}),tip=el("div",{class:"tip"});tip.hidden=true;
+ for(let i=0;i<=4;i+=2)s.append(sv("line",{x1:L,x2:W-R,y1:y(top*i/4),y2:y(top*i/4),stroke:"var(--line)"}),Object.assign(sv("text",{x:L-8,y:y(top*i/4)+4,"text-anchor":"end"}),{textContent:num(Math.round(top*i/4))}));
+ const st=[1,2,3,6,12,24].find(k=>x(k)-x(0)>=52)||24;for(let h=0;h<=mh;h+=st)s.append(Object.assign(sv("text",{x:x(h),y:H-6,"text-anchor":h?h+st>mh?"end":"middle":"start"}),{textContent:h+" ч"}));
+ const lin=(a,c,w,o)=>s.append(sv("path",{d:"M"+a.map((n,h)=>x(h).toFixed(1)+","+y(n).toFixed(1)).join("L"),fill:"none",stroke:c,"stroke-width":w,opacity:o,"stroke-linejoin":"round","stroke-linecap":"round"}));
+ for(const q of dr)lin(start(q),"var(--c4)",1.5,.55);lin(s0,col(v.ch),3,1);
+ const l=sv("line",{y1:T,y2:H-B,stroke:"var(--ink2)",visibility:"hidden"});s.append(l);
+ const mv=e=>{const r=s.getBoundingClientRect(),h=Math.max(0,Math.min(mh,Math.round(((e.clientX-r.left)*W/r.width-L)*mh/(W-L-R)))),o=obStart(v,h);l.setAttribute("x1",x(h));l.setAttribute("x2",x(h));l.setAttribute("visibility","visible");tip.replaceChildren(el("div",{class:"muted"},"Через "+chasov(h)),el("div",{},"Этот ролик ",el("b",{},num(s0[h]))),o!=null?el("div",{},"Обычно ",el("b",{},num(o))):"");tipAt(box,tip,x(h),W)};
+ s.addEventListener("pointermove",mv);s.addEventListener("pointerdown",mv);s.addEventListener("pointerleave",()=>{tip.hidden=true;l.setAttribute("visibility","hidden")});
+ box.replaceChildren(s,tip);
 }
 
 // ---------- План ----------
