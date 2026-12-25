@@ -205,7 +205,7 @@ function graf(){
   ds=Object.keys(m).sort();while(ds.length&&!sum(Object.values(m[ds[0]]),x=>x))ds.shift();ds=ds.slice(-31);
  }
  $("leg").replaceChildren(...(keys.length>1?keys.map(k=>el("span",{},el("span",{class:"dot",style:"background:"+col(k)}),cln(k))):[]));$("daysnote").textContent="";
- if(!ds.length){box.replaceChildren(el("p",{class:"muted"},chas?"За двое суток новых просмотров нет.":"Для этого канала статистики по дням нет: нужен вход в YouTube этого канала."));return}
+ if(!ds.length){box.replaceChildren(el("p",{class:"muted"},chas?"За двое суток новых просмотров нет.":keys.length?"YouTube ещё считает первые дни, обычно это 2–3 дня после выхода ролика.":"Для этого канала статистики по дням нет: нужен вход в YouTube этого канала."));return}
  const W=Math.max(280,box.clientWidth),HH=230,L=48,B=24,T=20,top=nice(Math.max(4,...ds.map(d=>sum(Object.values(m[d]),x=>x)))),y=v=>T+(HH-T-B)*(1-v/top),bw=(W-L)/ds.length,w=Math.min(24,bw*.7);
  const chs=t=>new Date(t*1e3).getHours(),stp=[2,3,4,6,8,12,24].find(k=>k*bw>=54)||24,mod=Math.ceil(ds.length/(W/64)),den=d=>{const x=d.split("-");return+x[2]+" "+MES[x[1]-1]};
  const pod=(d,i)=>chas?(chs(d)%stp?null:chs(d)?chs(d)+":00":dt(d)):(ds.length-1-i)%mod?null:den(d);
@@ -231,7 +231,7 @@ function cel(){
  const cs=D.channels.filter(c=>c.links.yt&&!c.pause&&(F.ch==="all"||c.key===F.ch)),fev=D.now>=Date.UTC(2027,1,1)/1e3,N=fev?20e6:10e6,g=new Date((D.now-90*86400)*1e3).toISOString().slice(0,10);
  $("cels").hidden=!cs.length;
  const met=(t,n,all,k)=>el("div",{},el("b",{},num(n))," из "+t,el("div",{class:"pol"},n>0?el("i",{style:"width:"+Math.min(100,100*n/all)+"%;background:"+col(k)}):null));
- $("cel").replaceChildren(...cs.map(c=>{const d=D.daily[c.key],z=d?sum(d.filter(r=>r.t>=g),r=>r.engaged):sum(vids(c.key).filter(v=>v.pf.yt&&!(v.pf.yt.sec>180)),v=>v.pf.yt.views);
+ $("cel").replaceChildren(...cs.map(c=>{const d=(D.daily[c.key]||[]).length&&D.daily[c.key],z=d?sum(d.filter(r=>r.t>=g),r=>r.engaged):sum(vids(c.key).filter(v=>v.pf.yt&&!(v.pf.yt.sec>180)),v=>v.pf.yt.views);
   return el("div",{},el("h3",{},el("span",{class:"dot",style:"background:"+col(c.key)}),c.name),el("div",{class:"met"},met("1\u202f000 подписчиков",((D.subs[c.key]||{}).yt||{}).n||0,1e3,c.key),met(N/1e6+" млн "+(d?"засчитанных ":"")+"просмотров Shorts за 90 дней",z,N,c.key)))}));
  $("celn").textContent="Нужны и подписчики, и просмотры. Просмотры Shorts можно заменить "+(fev?"8\u202f000":"4\u202f000")+" часов просмотра длинных видео за год."+(fev?"":" С 1 февраля 2027 просмотров и часов нужно вдвое больше.")+" YouTube засчитывает не все просмотры: повторы и быстрые пролистывания не идут в счёт, а сами засчитанные приходят с опозданием на 2–3 дня. Для каналов без входа в YouTube показаны все просмотры.";
 }
