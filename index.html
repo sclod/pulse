@@ -267,9 +267,9 @@ function obychno(v){
  const y=v.pf.yt;if(!y||y.sec>180)return null;const a=vids(v.ch).filter(x=>x!==v&&x.pf.yt&&!(x.pf.yt.sec>180)&&D.now-x.pf.yt.pub>2*86400).map(x=>x.pf.yt.views).sort((p,q)=>p-q);
  if(a.length<3)return null;const n=a.length,o=n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;return o?y.views/o:null;
 }
-// первые двое суток: v.pf.yt.st[ч] = просмотры к этому часу; сравниваем со всеми нашими шортсами
+// первые двое суток: v.pf.yt.st[ч] = просмотры к этому часу; сравниваем с шортсами канала или, пока их мало, со всеми нашими
 const start=v=>(v.pf.yt||{}).st||[],sutki=v=>{const s=start(v),h=Math.min(24,s.length-1);return h>0?{h,n:s[h]}:null};
-function obStart(v,h){const a=D.videos.filter(x=>x!==v&&start(x).length>h).map(x=>start(x)[h]).sort((p,q)=>p-q),n=a.length;return n<3?null:n%2?a[(n-1)/2]:Math.round((a[n/2-1]+a[n/2])/2)}
+function obStart(v,h){for(const svoi of[1,0]){const a=D.videos.filter(x=>x!==v&&(!svoi||x.ch===v.ch)&&start(x).length>h).map(x=>start(x)[h]).sort((p,q)=>p-q),n=a.length;if(n>2)return{svoi,n:n%2?a[(n-1)/2]:Math.round((a[n/2-1]+a[n/2])/2)}}return null}   // свой канал, а пока там мало роликов, все наши
 const chasov=h=>h+" "+slovo(h,"час","часа","часов");
 let BAZA=null,ushel=0;
 const snimok=()=>({t:D.now,v:Object.fromEntries(D.channels.map(c=>[c.key,[sum(vids(c.key),v=>vsum(v,"views")),subs(c.key,"n")]]))});
@@ -336,8 +336,8 @@ function rolik(k){
 
 function blokStart(v){
  const s=start(v);if(s.length<2)return null;let h=Math.min(24,s.length-1);for(let i=h;i>0;i--)if(obStart(v,i)!=null){h=i;break}   // последний час, на котором есть с чем сравнить
- const o=obStart(v,h),n=s[h],x=o?n/o:null,box=el("div",{class:"plot"}),dr=D.videos.filter(q=>q!==v&&start(q).length>1);POSLE.push(()=>grStart(box,v,dr));
- return razdel("Старт на YouTube",null,el("p",{style:"margin:0 0 12px"},(h===24?"За первые сутки":h===1?"За первый час":"За первые "+chasov(h))+": ",el("b",{},num(n))," "+prosm(n<1e4?n:5)+".",x!=null?[" У других наших роликов к этому времени обычно "+num(o)+". ",el("b",{class:x>=1.15?"up":null},x>=1.15?(x>=1.95?"Старт в "+raz(x)+" лучше обычного.":"Старт немного лучше обычного."):x>.87?"Старт обычный.":x>.51?"Старт немного слабее обычного.":n?"Старт в "+raz(o/n)+" слабее обычного.":"Старт слабый.")]:null),
+ const O=obStart(v,h),o=O&&O.n,n=s[h],x=o?n/o:null,box=el("div",{class:"plot"}),dr=D.videos.filter(q=>q!==v&&start(q).length>1);POSLE.push(()=>grStart(box,v,dr));
+ return razdel("Старт на YouTube",null,el("p",{style:"margin:0 0 12px"},(h===24?"За первые сутки":h===1?"За первый час":"За первые "+chasov(h))+": ",el("b",{},num(n))," "+prosm(n<1e4?n:5)+".",x!=null?[(O.svoi?" У других роликов канала":" У других наших роликов")+" к этому времени обычно "+num(o)+". ",el("b",{class:x>=1.1?"up":null},x>=1.3?"Старт в "+raz(x)+" лучше обычного.":x>=1.1?"Старт немного лучше обычного.":x>.9?"Старт обычный.":x>.77?"Старт немного слабее обычного.":n?"Старт в "+raz(o/n)+" слабее обычного.":"Старт слабый.")]:null),
   dr.length?el("div",{class:"leg"},el("span",{},el("i",{style:"border-color:"+col(v.ch)+";border-top-width:3px"}),"Этот ролик"),el("span",{},el("i",{style:"border-color:var(--c4)"}),"Другие наши ролики")):null,box);
 }
 function grStart(box,v,dr){
@@ -348,7 +348,7 @@ function grStart(box,v,dr){
  const lin=(a,c,w,o)=>s.append(sv("path",{d:"M"+a.map((n,h)=>x(h).toFixed(1)+","+y(n).toFixed(1)).join("L"),fill:"none",stroke:c,"stroke-width":w,opacity:o,"stroke-linejoin":"round","stroke-linecap":"round"}));
  for(const q of dr)lin(start(q),"var(--c4)",1.5,.55);lin(s0,col(v.ch),3,1);
  const l=sv("line",{y1:T,y2:H-B,stroke:"var(--ink2)",visibility:"hidden"});s.append(l);
- const mv=e=>{const r=s.getBoundingClientRect(),h=Math.max(0,Math.min(mh,Math.round(((e.clientX-r.left)*W/r.width-L)*mh/(W-L-R)))),o=obStart(v,h);l.setAttribute("x1",x(h));l.setAttribute("x2",x(h));l.setAttribute("visibility","visible");tip.replaceChildren(el("div",{class:"muted"},"Через "+chasov(h)),el("div",{},"Этот ролик ",el("b",{},num(s0[h]))),o!=null?el("div",{},"Обычно ",el("b",{},num(o))):"");tipAt(box,tip,x(h),W)};
+ const mv=e=>{const r=s.getBoundingClientRect(),h=Math.max(0,Math.min(mh,Math.round(((e.clientX-r.left)*W/r.width-L)*mh/(W-L-R)))),o=obStart(v,h);l.setAttribute("x1",x(h));l.setAttribute("x2",x(h));l.setAttribute("visibility","visible");tip.replaceChildren(el("div",{class:"muted"},"Через "+chasov(h)),el("div",{},"Этот ролик ",el("b",{},num(s0[h]))),o?el("div",{},"Обычно ",el("b",{},num(o.n))):"");tipAt(box,tip,x(h),W)};
  s.addEventListener("pointermove",mv);s.addEventListener("pointerdown",mv);s.addEventListener("pointerleave",()=>{tip.hidden=true;l.setAttribute("visibility","hidden")});
  box.replaceChildren(s,tip);
 }
