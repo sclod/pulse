@@ -2,80 +2,153 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: https://i.ytimg.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <title>Наши каналы</title>
 <style>
-:root{color-scheme:light;--page:#f4f4f2;--card:#fff;--ink:#191919;--ink2:#666;--line:#e4e4e1;--soft:#efefec;--up:#006c10;--warn:#8a5a00;--warnbg:#fff4d9;
+:root{color-scheme:light;--page:#fff;--side:#f4f5f6;--ink:#17181a;--ink2:#62656a;--line:#e3e5e8;--soft:#eceef0;--up:#006c10;--warn:#8a5a00;--warnbg:#fff4d9;
  --c0:#257de0;--c1:#f47230;--c2:#00b894;--c3:#9a4fd6;--c4:#8b8b87}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#2e2e2e;--soft:#262626;--up:#0aac23;--warn:#fbb315;--warnbg:#2c2410;
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#191919;--side:#222;--ink:#efefef;--ink2:#a3a3a3;--line:#343434;--soft:#2c2c2c;--up:#2fbf47;--warn:#fbb315;--warnbg:#2c2410;
  --c0:#338ced;--c1:#e76624;--c2:#00a888;--c3:#a35fd9;--c4:#7a7a77}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
-header{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
-h1{font-size:22px;margin:0}h2{font-size:17px;margin:0}
-.muted{color:var(--ink2);font-size:14px}
-.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}
-.itog{display:flex;flex-wrap:wrap;gap:8px 36px;align-items:flex-end;margin:20px 0 18px}
-.big{font-size:52px;line-height:1;font-weight:650;letter-spacing:-.02em}
-.stat b{display:block;font-size:24px;line-height:1.15;font-weight:600}
-.up{color:var(--up);font-weight:600}
-.filters{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 16px}
-.seg{display:flex;flex-wrap:wrap;gap:4px}
-.seg button{font:inherit;font-size:15px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
-button:focus-visible,tr:focus-visible,a:focus-visible{outline:2px solid var(--c0);outline-offset:2px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
-.card{background:var(--card);border-radius:14px;padding:16px;min-width:0}
-.ch{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-.ch img{width:44px;height:44px;border-radius:50%;background:var(--soft)}
-.ch .sum{margin-left:auto;text-align:right}.ch .sum b{font-size:22px;font-weight:650;display:block;line-height:1.15}
-.thin{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 28px;padding:12px 16px}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 "Segoe UI Variable Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--ink2)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--c0);outline-offset:2px;border-radius:6px}
+h1{font-size:28px;line-height:1.2;font-weight:680;letter-spacing:-.015em;margin:0;outline:0}
+h2{font-size:19px;line-height:1.3;font-weight:650;margin:0}
+.muted{color:var(--ink2);font-size:14px}.up{color:var(--up)}
+.lnk{font-size:14px;color:var(--ink2);background:none;border:0;padding:6px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* каркас: меню слева, на телефоне снизу */
+#app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+#side{background:var(--side);padding:24px 12px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.brand{font-size:17px;font-weight:680;padding:0 12px 16px}
+#side a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:9px;text-decoration:none;min-width:0}
+#side a:hover{background:var(--soft)}
+#side a[aria-current]{background:var(--ink);color:var(--page)}
+#side svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#navch{display:grid;gap:2px;margin:0 0 6px 20px}
+#navch a{font-size:15px;padding:6px 12px 6px 10px;gap:10px}
+#navch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logo{width:26px;height:26px;border-radius:50%;flex:none;background:var(--soft)}
+.bukva{display:grid;place-items:center;font-size:13px;font-weight:650;color:var(--ink2)}
+.niz{margin-top:auto;padding:20px 12px 0;font-size:13px;color:var(--ink2)}.niz p{margin:0 0 2px}
+main{padding:28px 40px 64px;max-width:1160px;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;min-height:40px}
+.top>div:first-child{display:flex;align-items:center;gap:14px;min-width:0}
+.nazad{display:inline-block;font-size:14px;color:var(--ink2);margin-bottom:8px}
+h1:focus-visible{outline:0}#hlogo{display:flex}#hlogo:empty{display:none}#hlogo .logo{width:40px;height:40px}
+#foot{display:none}
+section{margin-top:44px}
+.hd{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.hd a{font-size:15px;color:var(--ink2)}
+.dva{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 56px}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:15px}
+
+/* переключатели */
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px}
+.seg button{font-size:15px;background:none;border:0;border-radius:8px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--page);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips a{display:flex;align-items:center;gap:8px;font-size:15px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 6px;white-space:nowrap}
+.chips a.t{padding-left:14px}.chips a[aria-current]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.filt{display:flex;flex-wrap:wrap;gap:12px 24px;margin:20px 0 14px;align-items:center;justify-content:space-between}
+
+/* главное число и график рядом */
+.hero{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:20px 44px;margin-top:22px;align-items:start}
+.big{display:block;font-size:60px;line-height:1.02;font-weight:680;letter-spacing:-.035em;white-space:nowrap}
+.hero .t{font-size:17px;margin:4px 0 18px}.hero p{margin:0 0 8px}
+.gt{font-weight:600;font-size:15px}
+.leg{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--ink2);margin:4px 0 10px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th{font-weight:500;color:var(--ink2);font-size:13px;text-align:right;padding:4px 0 6px 10px;white-space:nowrap}
-td{padding:7px 0 7px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left;padding-left:0}
-.d{display:block;font-size:13px;color:var(--up)}.d.z{color:var(--ink2)}
-section{margin-top:12px}
-.hd{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
-.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--ink2)}
 .plot{position:relative}.plot svg{display:block;width:100%;overflow:visible}
 svg text{fill:var(--ink2);font-size:12px}
-.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.14);border-radius:10px;padding:8px 12px;font-size:14px;white-space:nowrap;z-index:5}
-.tip i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
-#rol tbody tr.v{cursor:pointer}#rol tbody tr.v:hover td{background:var(--soft)}
-#rol td:first-child{white-space:normal;min-width:130px}
-#rol th button{font:inherit;color:inherit;background:none;border:0;padding:6px 0;cursor:pointer}
-#rol th[aria-sort] button{color:var(--ink);font-weight:650}
-.nm{font-weight:550}.sub{display:block;font-size:13px;color:var(--ink2)}
-.more td{white-space:normal!important;text-align:left;padding:4px 0 18px;border-top:0}
-.facts{display:flex;flex-wrap:wrap;gap:6px 26px;margin:6px 0 12px;font-size:15px}.facts b{font-weight:650}
-a{color:inherit;text-underline-offset:3px}
-.notes{margin-top:18px;font-size:14px;color:var(--ink2);max-width:75ch}.notes p{margin:6px 0}
+.tip{position:absolute;pointer-events:none;background:var(--page);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.16);border-radius:10px;padding:8px 12px;font-size:14px;white-space:nowrap;z-index:5}
+.tip i,.leg i{display:inline-block;width:14px;margin-right:7px;vertical-align:middle;border-top:2px solid}
+
+/* обложки */
+.covs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;list-style:none;margin:0;padding:0}
+.cov{display:block;text-decoration:none}
+.cov img,.cov .net{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:var(--soft);margin-bottom:10px}
+.cov:hover .nm,.plan a:hover,td a:hover{text-decoration:underline}
+.cov b{display:block;font-size:20px;line-height:1.2;font-weight:680}
+.nm{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cov .nm{margin-top:4px;line-height:1.3}
+.sub{display:block;font-size:14px;color:var(--ink2)}
+.raz{display:block;font-size:14px;color:var(--up);font-weight:600}
+
+/* каналы одной строкой */
+.kan{list-style:none;margin:0;padding:0}
+.kan a{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 14px;align-items:center;text-decoration:none;padding:11px 0}
+.kan li+li a{border-top:1px solid var(--line)}
+.kan .logo,.kn .logo{width:40px;height:40px}
+.kan b{font-weight:600}.kan a:hover b{text-decoration:underline}.kan .r{text-align:right}
+.pol{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:6px}.pol i{display:block;height:100%;border-radius:4px;min-width:3px}
+
+/* список выходов */
+.plan{list-style:none;margin:0;padding:0}
+.plan li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:2px 16px;padding:10px 0}
+.plan li+li{border-top:1px solid var(--line)}
+.plan .w{font-variant-numeric:tabular-nums}
+.den{display:grid;grid-template-columns:190px minmax(0,1fr);gap:0 32px;padding:18px 0;border-top:1px solid var(--line)}
+.den:first-child{border-top:0;padding-top:0}
+.den h2{padding-top:9px}
+.den .plan li{grid-template-columns:132px minmax(0,1fr) 200px}
+
+/* таблицы */
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--ink2);font-size:14px;text-align:right;padding:4px 0 8px 14px;white-space:nowrap}
+td{padding:10px 0 10px 14px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal}
+td a{text-decoration:none}
+tr.v{cursor:pointer}tr.v:hover td{background:var(--side)}
+.d{display:block;font-size:14px;color:var(--up)}.d.z{color:var(--ink2)}
+.kn,.rl{display:flex;gap:14px;align-items:center;min-width:0}.rl>div{min-width:0}
+.obl{flex:none;width:40px;height:71px;border-radius:7px;object-fit:cover;background:var(--soft)}
 .uz{display:none}
-[hidden]{display:none!important}
-#vhod{max-width:360px;margin:14vh auto 0;padding:0 16px}#vhod h1{font-size:26px;margin-bottom:18px}
+
+/* страница ролика */
+.rolik{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px 44px;margin-top:20px;align-items:start}
+.rolik>img,.rolik>.net{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;background:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:18px 24px;margin:0}
+.facts b{display:block;font-size:24px;line-height:1.2;font-weight:650}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px 40px}
+.txt{max-width:68ch}.txt p{margin:0 0 10px}
+
+#vhod{max-width:360px;margin:14vh auto 0;padding:0 16px}#vhod h1{margin-bottom:18px}
 #vhod label{display:block;margin-bottom:12px;font-size:15px;color:var(--ink2)}
-#vhod input{display:block;width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:4px}
-#vhod input:focus-visible{outline:2px solid var(--c0);outline-offset:1px}
-#vhod button{width:100%;font:inherit;font-weight:600;color:var(--page);background:var(--ink);border:0;border-radius:10px;padding:13px;margin-top:6px;cursor:pointer}
+#vhod input{display:block;width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--page);border:1px solid var(--ink2);border-radius:10px;padding:12px;margin-top:4px}
+#vhod button{width:100%;font-weight:600;color:var(--page);background:var(--ink);border:0;border-radius:10px;padding:13px;margin-top:6px;cursor:pointer}
 #vhod button:disabled{opacity:.55}#oshibka{min-height:24px;margin-top:12px;font-size:15px;color:var(--warn)}
-.lnk{font:inherit;font-size:14px;color:var(--ink2);background:none;border:0;padding:6px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.glav{list-style:none;padding:0;font-size:17px;margin:0 0 20px;max-width:75ch}.glav li{margin:5px 0}.glav b{font-weight:600}
-.spark{display:block;width:100%;height:34px;margin-top:12px}.sparkt{font-size:13px;color:var(--ink2);margin-top:4px}
-.rl{display:flex;gap:12px;align-items:center}.rl>div{min-width:0}
-.obl{flex:none;width:34px;height:60px;border-radius:6px;object-fit:cover;background:var(--soft)}
-.cel{display:grid;gap:16px}.cel h3{font-size:15px;font-weight:600;margin:0 0 6px}
-.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 28px;font-size:14px}
-.pol{height:6px;border-radius:3px;background:var(--soft);margin-top:5px;overflow:hidden}.pol i{display:block;height:100%;border-radius:3px;min-width:3px}
-.plan{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 24px}
-.live{display:inline-block;font-size:13px;color:var(--up);font-weight:600}
-@media (max-width:680px){.sh{display:none}.uz{display:block}.big{font-size:44px}.itog{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}main{padding:16px 12px 40px}#fch{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:2px 12px}#fch button{white-space:nowrap}.filters{gap:10px}.glav{font-size:16px}}
+
+@media (max-width:1080px){.dva,.hero{grid-template-columns:minmax(0,1fr)}main{padding:24px 24px 56px}#app{grid-template-columns:220px minmax(0,1fr)}}
+@media (max-width:920px){
+ #app{display:block}
+ #side{position:fixed;inset:auto 0 0;height:auto;z-index:9;flex-direction:row;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--line);overflow:visible}
+ #side .brand,#navch,.niz{display:none}
+ #razd{display:flex;width:100%}#side #razd a{flex:1 1 0;flex-direction:column;gap:2px;font-size:12px;padding:6px 0;color:var(--ink2)}
+ #side #razd a[aria-current]{background:none;color:var(--ink);font-weight:650}#side #razd a[aria-current] svg{stroke-width:2.4}
+ main{padding:18px 16px 100px}
+ h1{font-size:25px}section{margin-top:36px}.big{font-size:54px}.hero{margin-top:16px}
+ #foot{display:block;margin-top:44px;font-size:14px;color:var(--ink2)}#foot p{margin:0 0 4px}
+ .covs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -16px;padding:0 16px 4px;scroll-padding:16px;scrollbar-width:none}
+ .covs li{flex:0 0 142px;scroll-snap-align:start}
+ .sh{display:none}.uz{display:block}
+ .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+ .filt{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+ #sort .seg{display:flex}#sort .seg button{flex:1 1 auto;padding:7px 4px;font-size:14px}
+ .den{grid-template-columns:minmax(0,1fr);gap:4px}.den h2{padding:0}
+ .den .plan li{grid-template-columns:104px minmax(0,1fr)}.den .plan li>:last-child{grid-column:2}
+ .plan li{grid-template-columns:92px minmax(0,1fr)}
+ .rolik{grid-template-columns:108px minmax(0,1fr);gap:20px 18px}.rolik>img,.rolik>.net{border-radius:10px}.rolik .shir{grid-column:1/-1}
+ .rolik .big{font-size:40px}.facts{grid-template-columns:1fr 1fr}
+}
+@media (max-width:380px){.top .seg button{padding:6px 10px}th,td{padding-left:8px}th,.d.z{white-space:normal}.kn{gap:8px}.kn .logo{width:28px;height:28px}th,.d,.sub{font-size:13px}}
 </style>
 </head>
 <body>
@@ -83,47 +156,67 @@ a{color:inherit;text-underline-offset:3px}
 <label>Логин<input id="login" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
 <label>Пароль<input id="parol" name="password" type="password" autocomplete="current-password" required></label>
 <button id="voyti">Войти</button><div id="oshibka" role="alert"></div></form>
-<main hidden>
-<header><h1>Наши каналы</h1><span class="muted" id="fresh">загружаю…</span></header>
-<div id="warn"></div>
-<div class="itog" id="itog"></div>
-<ul class="glav" id="glav"></ul>
-<div class="filters"><div class="seg" id="fch" role="group" aria-label="Канал"></div><div class="seg" id="fper" role="group" aria-label="Прирост за период"></div></div>
-<div class="cards" id="cards"></div>
-<section class="card" id="skoro" hidden><div class="hd"><h2>Скоро выйдет</h2></div><ul class="plan" id="plan"></ul></section>
-<section class="card"><div class="hd"><h2 id="grt"></h2><div class="seg" id="fgr" role="group" aria-label="Вид графика"></div></div><div class="leg" id="leg"></div><div class="plot" id="days"></div><div class="muted" id="daysnote"></div></section>
-<section class="card"><div class="hd"><h2>Ролики</h2><span class="muted">нажми на ролик, чтобы увидеть удержание и ссылки</span></div><div id="rol"></div></section>
-<section class="card" id="cels"><div class="hd"><h2>До монетизации YouTube</h2></div><div class="cel" id="cel"></div><div class="muted" id="celn" style="margin-top:14px"></div></section>
-<div class="notes" id="notes"></div>
-<button class="lnk" id="vyyti" type="button">Выйти</button>
-</main>
+<div id="app" hidden>
+<nav id="side" aria-label="Разделы"><div class="brand">Наши каналы</div><div id="razd"></div><div class="niz"><div class="fresh"></div><button class="lnk vyyti" type="button">Выйти</button></div></nav>
+<main><div id="nazad"></div><div class="top"><div><span id="hlogo"></span><h1 id="h1" tabindex="-1"></h1></div><div class="seg" id="fper" role="group" aria-label="За какое время считать прирост"></div></div>
+<div id="warn"></div><div id="page"></div><footer id="foot"><div class="fresh"></div><button class="lnk vyyti" type="button">Выйти</button></footer></main>
+</div>
 <script>
 "use strict";
-const PF={yt:"YouTube",tt:"TikTok",ig:"Instagram"},MES=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
-let D=null,F={ch:"all",per:"d1",sort:"sum",dir:-1,open:null,gr:"h",vse:false};
-const PROF={yt:i=>"https://www.youtube.com/channel/"+i,tt:i=>"https://www.tiktok.com/@"+i,ig:i=>"https://www.instagram.com/"+i+"/"},cln=k=>D.channels.find(c=>c.key===k).name;
+const PF={yt:"YouTube",tt:"TikTok",ig:"Instagram"},MES=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"],MESP=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],DN=["вс","пн","вт","ср","чт","пт","сб"],DNP=["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+let D=null,F={per:"d1",sort:"new",vse:false},POSLE=[];
+const PROF={yt:i=>"https://www.youtube.com/channel/"+i,tt:i=>"https://www.tiktok.com/@"+i,ig:i=>"https://www.instagram.com/"+i+"/"};
 const $=i=>document.getElementById(i);
-function el(t,a,...k){const e=document.createElement(t);for(const x in a||{}){if(x==="on")for(const y in a.on)e.addEventListener(y,a.on[y]);else if(x==="style")e.style.cssText=a[x];else if(a[x]!=null&&a[x]!==false)e.setAttribute(x,a[x])}for(const c of k.flat())if(c!=null&&c!==false)e.append(c);return e}
+function el(t,a,...k){const e=document.createElement(t);for(const x in a||{}){if(x==="on")for(const y in a.on)e.addEventListener(y,a.on[y]);else if(x==="style")e.style.cssText=a[x];else if(a[x]!=null&&a[x]!==false)e.setAttribute(x,a[x])}for(const c of k.flat(9))if(c!=null&&c!==false&&c!=="")e.append(c);return e}
 function sv(t,a,...k){const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const x in a||{})e.setAttribute(x,a[x]);for(const c of k)e.append(c);return e}
-const col=k=>"var(--c"+Math.max(0,D.channels.findIndex(c=>c.key===k))+")";
-const num=n=>n==null?"—":n<10000?String(n).replace(/\B(?=(\d{3})+$)/g,"\u202f"):(n/1e3<1000?(n/1e3).toFixed(1).replace(".",",")+"\u00a0тыс.":(n/1e6).toFixed(2).replace(".",",")+"\u00a0млн");
+const out=(h,...k)=>el("a",{href:h,target:"_blank",rel:"noopener noreferrer"},...k);
+const kan=k=>D.channels.find(c=>c.key===k),cln=k=>kan(k).name,col=k=>"var(--c"+Math.max(0,D.channels.findIndex(c=>c.key===k))+")",dot=k=>el("span",{class:"dot",style:"background:"+col(k)});
+const logo=c=>c.logo?el("img",{class:"logo",src:c.logo,alt:""}):el("span",{class:"logo bukva","aria-hidden":"true"},c.name[0]);
+const num=n=>n==null?"—":n<10000?String(n).replace(/\B(?=(\d{3})+$)/g,"\u202f"):(n/1e3<1000?(n/1e3).toFixed(1).replace(".0","").replace(".",",")+"\u00a0тыс.":(n/1e6).toFixed(2).replace(".",",")+"\u00a0млн");
 const plus=n=>n==null?"—":(n<0?"−":"+")+num(Math.abs(n));
 const sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0);
-const ago=t=>{if(!t)return"ещё не было";const m=Math.max(0,Math.round((D.now-t)/60));return m<60?m+" мин назад":m<2880?Math.round(m/60)+" ч назад":Math.round(m/1440)+" дн. назад"};
-const dt=(t,h)=>{const d=new Date(t*1e3);return d.getDate()+" "+MES[d.getMonth()]+(h?", "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"):"")};
+const slovo=(n,a,b,c)=>{const x=n%100,y=n%10;return x>10&&x<20?c:y===1?a:y>1&&y<5?b:c},prosm=n=>slovo(Math.abs(n),"просмотр","просмотра","просмотров"),podp=n=>slovo(Math.abs(n),"подписчик","подписчика","подписчиков"),rolikov=n=>slovo(n,"ролик","ролика","роликов");
+const ago=t=>{if(!t)return"ещё не было";const m=Math.max(0,Math.round((Date.now()/1e3-t)/60));return m<2?"только что":m<60?m+" мин назад":m<2880?Math.round(m/60)+" ч назад":Math.round(m/1440)+" дн. назад"};
+const hm=t=>{const d=new Date(t*1e3);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const dt=(t,h)=>{const d=new Date(t*1e3);return d.getDate()+" "+MES[d.getMonth()]+(h?", "+hm(t):"")};
+const sutok=t=>{const a=new Date(t*1e3),b=new Date();a.setHours(12,0,0,0);b.setHours(12,0,0,0);return Math.round((a-b)/864e5)};
+const kogda=t=>{const n=sutok(t);return n===0?"Сегодня":n===1?"Завтра":n===-1?"Вчера":DN[new Date(t*1e3).getDay()]+", "+dt(t)};
 const raz=x=>{const n=x>=10?Math.round(x):Math.round(x*10)/10;return String(n).replace(".",",")+" "+(n%1?"раза":slovo(n,"раз","раза","раз"))};
-const slovo=(n,a,b,c)=>{const x=n%100,y=n%10;return x>10&&x<20?c:y===1?a:y>1&&y<5?b:c};
-const vids=c=>D.videos.filter(v=>(c||F.ch)==="all"||v.ch===(c||F.ch));
-const vsum=(v,k)=>sum(Object.values(v.pf),x=>x[k]);
-const delta=n=>el("span",{class:"d"+(n>0?"":" z")},plus(n));
-function perText(){return F.per==="d1"?"за сутки":"за 7 дней"}
-function malo(){const s=Math.min(...Object.values(D.start));return D.now-s<(F.per==="d1"?86400:7*86400)?"Прирост пока неполный: счёт ведём с "+dt(s,1)+". У роликов, вышедших раньше, он считается от этого времени.":""}
-function subs(c,k){return sum(Object.values(D.subs[c]||{}),x=>x[k])}
+const perT=()=>F.per==="d1"?"за сутки":"за 7 дней";
+const vids=c=>D.videos.filter(v=>!c||v.ch===c),vsum=(v,k)=>sum(Object.values(v.pf),x=>x[k]),pub=v=>Math.min(...Object.values(v.pf).map(x=>x.pub||9e9)),deep=v=>D.deep[(v.pf.yt||{}).id]||{};
+const delta=n=>el("span",{class:"d"+(n>0?"":" z")},n>0||n<0?plus(n):"без изменений");
+const subs=(c,k)=>sum(Object.values(D.subs[c]||{}),x=>x[k]);
+// короткое имя: без смайликов, хештегов и приписки с названием канала; у длинных только первая фраза
+function chisto(t){let s=(t||"").replace(/#\S+/g,"").replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu,"");for(const c of D.channels)s=s.replace(new RegExp("\\s*"+c.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*$","i"),"");return s.replace(/\s+/g," ").trim()||t||"без названия"}
+function imya(v){const s=chisto(v.name||v.title);const m=s.length>30&&s.match(/^.{12,}?[.!?](?=\s)/);return(m?m[0]:s).replace(/\.$/,"")}
+const rhref=v=>"#/rolik/"+encodeURIComponent(v.key);
 
+// ---------- разделы ----------
+const IK={"":["M4 11l8-7 8 7","M6 9.5V20h12V9.5","M10 20v-5h4v5"],kanaly:["M3 7h18v12H3z","M8 3l4 4 4-4"],roliki:["M6 3h12v18H6z","M10.5 9l4 3-4 3z"],plan:["M4 6h16v14H4z","M4 10.5h16","M8 3v4M16 3v4"],dengi:["M12 3a9 9 0 100 18 9 9 0 000-18z","M12 6.5v11M14.8 9.3c-.5-.9-1.5-1.3-2.8-1.3-1.6 0-2.8.8-2.8 2s1 1.7 2.8 2 2.8.9 2.8 2.1-1.2 2-2.8 2c-1.4 0-2.4-.5-2.9-1.5"]};
+const RZ=[["","Главное"],["kanaly","Каналы"],["roliki","Ролики"],["plan","План"],["dengi","Деньги"]];
+const put=()=>{const a=(location.hash.replace(/^#\/?/,"")||"").split("/");let k=a[1]||"";try{k=decodeURIComponent(k)}catch(e){}return[a[0],k]};
+let BYL=null,OTKUDA="#/roliki",MESTO={};
+history.scrollRestoration="manual";
+function menu(r,k){
+ const akt=r==="kanal"?"kanaly":r==="rolik"?"roliki":r,L=[];
+ for(const[i,t]of RZ){L.push(el("a",{href:"#/"+i,"aria-current":akt===i&&r!=="kanal"?"page":null,class:akt===i?"akt":null},(()=>{const s=sv("svg",{viewBox:"0 0 24 24","aria-hidden":"true"});for(const d of IK[i])s.append(sv("path",{d}));return s})(),t));
+  if(i==="kanaly")L.push(el("div",{id:"navch"},D.channels.map(c=>el("a",{href:"#/kanal/"+c.key,"aria-current":r==="kanal"&&k===c.key?"page":null},logo(c),el("span",{},c.name)))))}
+ $("razd").replaceChildren(...L);
+ if(r==="kanal"&&innerWidth<=920)$("razd").querySelector(".akt").setAttribute("aria-current","true");
+}
 function draw(){
- const st=D.status,chs=D.channels;
- $("fresh").textContent=Object.keys(PF).map(p=>PF[p]+" "+ago((st[p]||{}).ok)).join(" · ");
- const W=[],old=(p,h)=>{const o=(st[p]||{}).ok;return o&&D.now-o>h*3600};
+ let[r,k]=put();const P={"":glavnoe,kanaly,kanal,roliki,rolik,plan,dengi};
+ if(!P[r]||r==="kanal"&&!kan(k)||r==="rolik"&&!D.videos.some(v=>v.key===k)||r==="roliki"&&k&&!kan(k)){r="";k=""}
+ menu(r,k);trevogi();POSLE=[];$("nazad").replaceChildren();$("hlogo").replaceChildren();
+ const st=D.status;for(const f of document.querySelectorAll(".fresh"))f.replaceChildren(el("p",{},"Цифры обновлены:"),...Object.keys(PF).map(p=>el("p",{},PF[p]+" "+ago((st[p]||{}).ok))));
+ $("fper").hidden=r==="plan"||r==="dengi";
+ $("fper").replaceChildren(...[["d1","За сутки"],["d7","За 7 дней"]].map(([v,t])=>el("button",{type:"button","aria-pressed":String(F.per===v),on:{click(){F.per=v;draw()}}},t)));
+ const t=P[r](k);$("h1").textContent=t[0];document.title=r?t[0]+" | Наши каналы":"Наши каналы";$("page").replaceChildren(...t.slice(1).flat().filter(Boolean));
+ for(const f of POSLE)f();
+}
+addEventListener("hashchange",e=>{if(!D)return;const old=new URL(e.oldURL).hash||"#/",now=location.hash||"#/";MESTO[old]=scrollY;const nazad=/^#\/(rolik|kanal)\//.test(old)&&BYL===now;if(/^#\/rolik\//.test(now)&&!/^#\/rolik\//.test(old))OTKUDA=old;BYL=old;if(!nazad&&!/^#\/rolik\//.test(now))F.vse=false;draw();scrollTo(0,nazad?MESTO[now]||0:0);$("h1").focus({preventScroll:true})});
+function trevogi(){
+ const st=D.status,W=[],old=(p,h)=>{const o=(st[p]||{}).ok;return o&&D.now-o>h*3600};
  if((st.tt||{}).until>D.now&&old("tt",8))W.push("TikTok попросил не спешить с запросами. Цифры "+ago(st.tt.ok)+", следующая попытка после "+dt(st.tt.until,1)+".");
  else if(old("tt",10))W.push("TikTok не обновлялся: цифры "+ago(st.tt.ok)+".");
  if(old("ig",10))W.push("Instagram не обновлялся: цифры "+ago(st.ig.ok)+".");
@@ -132,33 +225,39 @@ function draw(){
  else if(old("deep",48))W.push("Удержание и подписчики YouTube: "+ago(st.deep.ok)+".");
  if(Date.now()/1e3-D.now>4*3600)W.push("Сайт не обновлялся "+Math.round((Date.now()/1e3-D.now)/3600)+" ч.");
  $("warn").replaceChildren(...W.map(w=>el("div",{class:"warn"},"⚠ "+w)));
- const vs=vids(),cs=chs.filter(c=>F.ch==="all"||c.key===F.ch);
- $("itog").replaceChildren(
-  el("div",{class:"stat"},el("span",{class:"big"},num(sum(vs,v=>vsum(v,"views")))),el("div",{class:"muted"},"просмотров на всех площадках")),
-  el("div",{class:"stat"},el("b",{class:"up"},plus(sum(vs,v=>vsum(v,F.per)))),el("span",{class:"muted"},"просмотров "+perText())),
-  el("div",{class:"stat"},el("b",{},num(sum(cs,c=>subs(c.key,"n")))),el("span",{class:"muted"},"подписчиков на всех площадках")),
-  el("div",{class:"stat"},el("b",{},String(vs.length)),el("span",{class:"muted"},slovo(vs.length,"ролик","ролика","роликов"))));
- const btn=(g,k,v,t)=>el("button",{type:"button","aria-pressed":String(F[k]===v),on:{click(){F[k]=v;draw()}}},t);
- $("fch").replaceChildren(btn(0,"ch","all","Все каналы"),...chs.map(c=>btn(0,"ch",c.key,c.name)));
- $("fper").replaceChildren(btn(0,"per","d1","Сутки"),btn(0,"per","d7","7 дней"));
- $("cards").replaceChildren(...cs.map(card));
- glav(vs);plan();graf();table();cel();
- $("notes").replaceChildren(
-  ...(malo()?[el("p",{},malo())]:[]),
-  ...(D.ig_tochno?[]:[el("p",{},"Instagram посторонним показывает меньше просмотров, чем в приложении, примерно вдвое.")]),
-  el("p",{},"Сайт обновляется сам примерно каждые полчаса, компьютер для этого не нужен. "+(D.ig_tochno?"TikTok":"Instagram и TikTok")+" — раз в два часа."),
-  el("p",{},"Просмотры по дням и удержание YouTube считает с опозданием на 2–3 дня."));
 }
-function glav(vs){
- const t=v=>v.name||v.title,L=[],a=vs.map(v=>({v,d:vsum(v,F.per)})).filter(x=>x.d>0).sort((x,y)=>y.d-x.d);
- const z=F.ch==="all"&&zahod();if(z)L.push(["С прошлого захода, "+ago(BAZA.t),": "+z]);
- if(a[0])L.push([F.per==="d1"?"Лучший за сутки":"Лучший за неделю",": «"+t(a[0].v)+"», "+plus(a[0].d)]);
- const g=vs.filter(v=>(v.pf.yt||{}).h>=10).sort((x,y)=>y.pf.yt.h-x.pf.yt.h);
- if(g.length)L.push(["Сейчас на YouTube "+(g.length>1?"растут":"растёт"),": "+g.slice(0,3).map(v=>"«"+t(v)+"», "+num(Math.round(v.pf.yt.h))+" в час").join("; ")]);
- else if(vs.some(v=>(v.pf.yt||{}).h!=null))L.push(["На YouTube сейчас тихо",": все ролики набирают меньше 10 просмотров в час"]);
- const k=vs.flatMap(v=>Object.entries(v.pf).filter(([,x])=>x.dc>0).map(([p,x])=>({v,p,x}))).sort((x,y)=>y.x.dc-x.x.dc);
- if(k.length)L.push(["Новые комментарии за сутки",": ",...k.slice(0,4).flatMap((q,i)=>[i?", ":"",el("a",{href:q.x.url,target:"_blank",rel:"noopener noreferrer"},"«"+t(q.v)+"» в "+PF[q.p])," +"+q.x.dc])]);
- $("glav").replaceChildren(...L.map(([b,...r])=>el("li",{},el("b",{},b),r)));$("glav").hidden=!L.length;
+const razdel=(t,ssyl,...k)=>el("section",{},el("div",{class:"hd"},el("h2",{},t),ssyl),...k);
+function malo(){const s=Math.min(...Object.values(D.start));return D.now-s<(F.per==="d1"?86400:7*86400)?"Прирост пока неполный: счёт ведём с "+dt(s,1)+".":""}
+
+// ---------- Главное ----------
+function glavnoe(){
+ const vs=vids(),all=sum(vs,v=>vsum(v,"views")),pod=sum(D.channels,c=>subs(c.key,"n")),pd=sum(D.channels,c=>subs(c.key,F.per)),z=zahod(),d=sum(vs,v=>vsum(v,F.per));
+ const g=vs.filter(v=>(v.pf.yt||{}).h>=10).sort((a,b)=>b.pf.yt.h-a.pf.yt.h),ost=vs.filter(v=>!g.includes(v)&&vsum(v,F.per)>0).sort((a,b)=>vsum(b,F.per)-vsum(a,F.per)),top=g.concat(ost).slice(0,5);
+ const kom=vs.flatMap(v=>Object.entries(v.pf).filter(([,x])=>x.dc>0).map(([p,x])=>({v,p,x}))).sort((a,b)=>b.x.dc-a.x.dc).slice(0,5),pl=vyhody().slice(0,4);
+ const mx=Math.max(1,...D.channels.map(c=>sum(vids(c.key),v=>vsum(v,F.per)))),cs=D.channels.slice().sort((a,b)=>a.pause-b.pause||sum(vids(b.key),v=>vsum(v,F.per))-sum(vids(a.key),v=>vsum(v,F.per)));
+ return["Главное",
+  el("div",{class:"hero"},el("div",{},el("span",{class:"big"},d?plus(d):"0"),el("p",{class:"t"},prosm(d<1e4?d:5)+" "+perT()),
+   el("p",{},"Всего ",el("b",{},num(all))," "+prosm(all<1e4?all:5)+" и ",el("b",{},num(pod))," "+podp(pod)+(pd?" ("+plus(pd)+" "+perT()+")":"")+"."),
+   z?el("p",{},"С прошлого захода, "+ago(BAZA.t)+": "+z+"."):null,malo()?el("p",{class:"muted"},malo()):null),grafik("h")),
+  top.length?razdel(g.length?"Сейчас набирают":"Лучшие "+perT(),el("a",{href:"#/roliki"},"Все ролики"),el("ul",{class:"covs"},top.map(v=>el("li",{},cov(v,1))))):null,
+  el("div",{class:"dva"},
+   razdel("Каналы "+perT(),el("a",{href:"#/kanaly"},"По площадкам"),el("ul",{class:"kan"},cs.map(c=>{const n=sum(vids(c.key),v=>vsum(v,F.per));return el("li",{},el("a",{href:"#/kanal/"+c.key},logo(c),el("div",{},el("b",{},c.name),c.pause?el("span",{class:"muted"}," на паузе"):el("div",{class:"pol"},n>0?el("i",{style:"width:"+100*n/mx+"%;background:"+col(c.key)}):null)),el("div",{class:"r"},el("b",{},n?plus(n):"0"),el("span",{class:"sub"},"всего "+num(sum(vids(c.key),v=>vsum(v,"views")))))))}))),
+   el("div",{},pl.length?razdel("Выйдет дальше",el("a",{href:"#/plan"},"Весь план"),el("ul",{class:"plan"},pl.map(p=>el("li",{},el("span",{class:"w"},kogda(p.t),el("span",{class:"sub"},hm(p.t))),el("div",{},el("span",{class:"nm"},p.im),el("span",{class:"sub"},dot(p.ch),cln(p.ch)+", "+p.gde.map(q=>PF[q]).join(" и "))))))):null,
+    razdel("Новые комментарии за сутки",null,kom.length?el("ul",{class:"plan"},kom.map(q=>el("li",{},el("span",{class:"w"},"+"+q.x.dc,el("span",{class:"sub"},PF[q.p])),el("div",{},out(q.x.url,imya(q.v)),el("span",{class:"sub"},dot(q.v.ch),cln(q.v.ch)))))):el("p",{class:"muted"},"Пока нет."))))];
+}
+function kart(v,b){
+ const y=v.pf.yt;if(!y)return el("span",{class:b?"net":"obl"});
+ const u=b?["oar2","oardefault","mqdefault"]:["mqdefault"];let i=0;const s=()=>"https://i.ytimg.com/vi/"+y.id+"/"+u[i]+".jpg";
+ return el("img",{class:b?null:"obl",src:s(),alt:"",loading:"lazy",on:{error(){if(++i<u.length)this.src=s();else this.removeAttribute("src")}}});
+}
+function cov(v,sey){
+ const h=(v.pf.yt||{}).h,x=obychno(v),d=vsum(v,F.per);
+ return el("a",{class:"cov",href:rhref(v)},kart(v,1),sey&&h>=10?el("b",{},num(Math.round(h))+" в час"):el("b",{},sey?plus(d):num(vsum(v,"views"))),
+  el("span",{class:"sub"},sey&&!(h>=10)?perT():d?plus(d)+" "+perT():"без изменений"),el("span",{class:"nm"},imya(v)),sey?el("span",{class:"sub"},dot(v.ch),cln(v.ch)):el("span",{class:"sub"},dt(pub(v))),x>=2?el("span",{class:"raz"},"в "+raz(x)+" больше обычного"):null);
+}
+function obychno(v){
+ const y=v.pf.yt;if(!y||y.sec>180)return null;const a=vids(v.ch).filter(x=>x!==v&&x.pf.yt&&!(x.pf.yt.sec>180)&&D.now-x.pf.yt.pub>2*86400).map(x=>x.pf.yt.views).sort((p,q)=>p-q);
+ if(a.length<3)return null;const n=a.length,o=n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;return o?y.views/o:null;
 }
 let BAZA=null,ushel=0;
 const snimok=()=>({t:D.now,v:Object.fromEntries(D.channels.map(c=>[c.key,[sum(vids(c.key),v=>vsum(v,"views")),subs(c.key,"n")]]))});
@@ -166,125 +265,141 @@ const ls=(k,v)=>{try{return v===undefined?JSON.parse(localStorage.getItem(k)):lo
 function otmetka(){if(!BAZA)BAZA=ls("zahod")||snimok();ls("zahod",snimok())}
 function zahod(){
  if(!BAZA||D.now-BAZA.t<1500)return"";const n=snimok(),d=i=>sum(Object.keys(n.v).filter(k=>BAZA.v[k]),k=>n.v[k][i]-BAZA.v[k][i]),a=d(0),b=d(1);
- return plus(a)+" "+slovo(Math.abs(a),"просмотр","просмотра","просмотров")+(b?", "+plus(b)+" "+slovo(Math.abs(b),"подписчик","подписчика","подписчиков"):"");
+ return plus(a)+" "+prosm(a)+(b?", "+plus(b)+" "+podp(b):"");
 }
+
+// ---------- Каналы ----------
+const IGP="Instagram посторонним показывает примерно вдвое меньше просмотров, чем в приложении.";
+function kanaly(){
+ const pv=(vs,p,k)=>sum(vs,v=>(v.pf[p]||{})[k]),yach=(vs,p,est)=>el("td",{class:"sh"},est?[num(pv(vs,p,"views")),delta(pv(vs,p,F.per))]:"—"),cs=D.channels.slice().sort((a,b)=>a.pause-b.pause);
+ const itog=(vs,n,d)=>[el("td",{},el("b",{},num(sum(vs,v=>vsum(v,"views")))),delta(sum(vs,v=>vsum(v,F.per)))),el("td",{},num(n),d?delta(d):null)];
+ return["Каналы",el("table",{style:"margin-top:20px"},el("thead",{},el("tr",{},el("th",{},"Канал"),...Object.values(PF).map(t=>el("th",{class:"sh"},t)),el("th",{},"Всего"),el("th",{},"Подписчики"))),
+  el("tbody",{},cs.map(c=>{const vs=vids(c.key);return el("tr",{class:"v",on:{click(e){if(!e.target.closest("a"))location.hash="#/kanal/"+c.key}}},el("td",{},el("div",{class:"kn"},logo(c),el("div",{},el("a",{href:"#/kanal/"+c.key},el("b",{},c.name)),el("span",{class:"sub"},[c.about,c.pause&&"на паузе",vs.length+" "+rolikov(vs.length)].filter(Boolean).join(", "))))),...Object.keys(PF).map(p=>yach(vs,p,c.links[p])),itog(vs,subs(c.key,"n"),subs(c.key,F.per)))}),
+   el("tr",{},el("td",{},el("b",{},"Все вместе")),...Object.keys(PF).map(p=>yach(vids(),p,1)),itog(vids(),sum(D.channels,c=>subs(c.key,"n")),sum(D.channels,c=>subs(c.key,F.per)))))),
+  D.ig_tochno?null:el("p",{class:"muted"},"Под каждым числом прирост "+perT()+". "+IGP),el("section",{},grafik("d"))];
+}
+function kanal(k){
+ const c=kan(k),vs=vids(k),d=sum(vs,v=>vsum(v,F.per)),nov=vs.slice().sort((a,b)=>pub(b)-pub(a)).slice(0,5),pl=vyhody(k).slice(0,5);
+ $("nazad").replaceChildren(el("a",{class:"nazad",href:"#/kanaly"},"Все каналы"));$("hlogo").replaceChildren(logo(c));
+ const n=subs(k,"n"),nd=subs(k,F.per);
+ return[c.name,el("div",{class:"hero"},el("div",{},el("span",{class:"big"},d?plus(d):"0"),el("p",{class:"t"},prosm(d<1e4?d:5)+" "+perT()),el("p",{},"Всего ",el("b",{},num(sum(vs,v=>vsum(v,"views"))))," "+prosm(sum(vs,v=>vsum(v,"views"))<1e4?sum(vs,v=>vsum(v,"views")):5)+" и ",el("b",{},num(n))," "+podp(n)+(nd?" ("+plus(nd)+" "+perT()+")":"")+"."),c.about||c.pause?el("p",{class:"muted"},[c.about,c.pause&&"на паузе"].filter(Boolean).join(", ")):null),grafik("h",k)),
+  razdel("Площадки",null,el("table",{},el("thead",{},el("tr",{},...["Где","Просмотры","Лайки","Подписчики"].map(t=>el("th",{},t)))),el("tbody",{},Object.keys(PF).filter(p=>c.links[p]).map(p=>{const x=vs.map(v=>v.pf[p]).filter(Boolean),s=(D.subs[k]||{})[p];
+   return el("tr",{},el("td",{},el("a",{href:PROF[p](c.links[p]),target:"_blank",rel:"noopener noreferrer",style:"text-decoration:underline"},PF[p])),el("td",{},num(sum(x,i=>i.views)),delta(sum(x,i=>i[F.per]))),el("td",{},num(p==="tt"?D.hearts[k]:sum(x,i=>i.likes))),el("td",{},s?num(s.n):"—",s&&s[F.per]?delta(s[F.per]):null))}))),D.ig_tochno||!c.links.ig?null:el("p",{class:"muted"},IGP)),
+  nov.length?razdel("Последние ролики",el("a",{href:"#/roliki/"+k},"Все "+vs.length+" "+rolikov(vs.length)),el("ul",{class:"covs"},nov.map(v=>el("li",{},cov(v))))):null,
+  el("div",{class:"dva"},el("section",{},grafik("d",k)),pl.length?razdel("Выйдет дальше",el("a",{href:"#/plan"},"Весь план"),el("ul",{class:"plan"},pl.map(p=>el("li",{},el("span",{class:"w"},kogda(p.t),el("span",{class:"sub"},hm(p.t))),el("div",{},el("span",{class:"nm"},p.im),el("span",{class:"sub"},p.gde.map(q=>PF[q]).join(" и "))))))):razdel("Выйдет дальше",null,el("p",{class:"muted"},c.pause?"Канал на паузе.":"Пока ничего не запланировано."))),
+  c.links.yt&&!c.pause?razdel("До монетизации",el("a",{href:"#/dengi"},"Условия"),doMon(c)):null];
+}
+
+// ---------- Ролики ----------
+function roliki(k){
+ const S=[["new","Новые",v=>pub(v)],["per","Растут",v=>vsum(v,F.per)],["sum","Популярные",v=>vsum(v,"views")],["avgp","Досмотр",v=>deep(v).avgp??-1]],f=S.find(s=>s[0]===F.sort)[2],vs=vids(k).sort((a,b)=>f(b)-f(a)||pub(b)-pub(a)),n=15;
+ const rows=(F.vse?vs:vs.slice(0,n)).map(v=>{const x=obychno(v),q=deep(v),h=(v.pf.yt||{}).h;return el("tr",{class:"v",on:{click(e){if(!e.target.closest("a"))location.hash=rhref(v)}}},
+   el("td",{},el("div",{class:"rl"},kart(v),el("div",{},el("a",{class:"nm",href:rhref(v)},imya(v)),el("span",{class:"sub"},k?null:[dot(v.ch),cln(v.ch)+", "],dt(pub(v))),x>=2?el("span",{class:"raz"},"в "+raz(x)+" больше обычного"):null,F.sort==="avgp"&&q.avgp!=null?el("span",{class:"sub uz"},"Досмотр "+q.avgp+"%"):null))),
+   el("td",{},el("b",{},num(vsum(v,"views"))),delta(vsum(v,F.per))),...Object.keys(PF).map(p=>el("td",{class:"sh"},v.pf[p]?num(v.pf[p].views):"—")),el("td",{class:"sh"},h!=null?num(Math.max(0,Math.round(h))):"—"),el("td",{class:"sh"},q.avgp!=null?q.avgp+"%":"—"))});
+ return["Ролики",el("div",{class:"filt"},el("nav",{class:"chips","aria-label":"Канал"},el("a",{class:"t",href:"#/roliki","aria-current":k?null:"true"},"Все"),D.channels.map(c=>el("a",{href:"#/roliki/"+c.key,"aria-current":k===c.key?"true":null},logo(c),c.name))),
+   el("div",{id:"sort"},el("div",{class:"seg",role:"group","aria-label":"Что показать первым"},S.map(([i,t])=>el("button",{type:"button","aria-pressed":String(F.sort===i),on:{click(){F.sort=i;draw()}}},t))))),
+  el("table",{},el("thead",{},el("tr",{},el("th",{},vs.length+" "+rolikov(vs.length)),el("th",{},"Всего"),...Object.values(PF).map(t=>el("th",{class:"sh"},t)),el("th",{class:"sh"},"В час"),el("th",{class:"sh"},"Досмотр"))),el("tbody",{},rows)),
+  vs.length>n?el("button",{class:"lnk",type:"button",style:"font-size:15px;margin-top:8px",on:{click(){F.vse=!F.vse;draw()}}},F.vse?"Свернуть":"Показать ещё "+(vs.length-n)):null,
+  el("p",{class:"muted"},"Зелёным прирост "+perT()+". «В час» и «Досмотр» считаются по YouTube. Досмотр больше 100% значит, что ролик пересматривают.")];
+}
+function rolik(k){
+ const v=D.videos.find(x=>x.key===k),y=v.pf.yt||{},q=deep(v),g=D.deep[(v.pf.ig||{}).id]||{},x=obychno(v),c=kan(v.ch),b=(t,z)=>z==null?null:el("div",{},el("b",{},z),el("span",{class:"muted"},t)),d=vsum(v,F.per);
+ $("nazad").replaceChildren(el("a",{class:"nazad",href:OTKUDA},"Назад"));
+ const kak=[b("средний досмотр",q.avgp!=null?q.avgp+"%":null),b("смотрят в среднем"+(y.sec?" из "+y.sec+" с":""),q.avg!=null?q.avg+" с":null),b("остались на 3-й секунде",q.s3!=null?q.s3+"%":null),b("дошли до конца",q.end!=null?q.end+"%":null),b("подписались с ролика",q.gained),b("поделились",q.shares)].filter(Boolean);
+ const vig=[b("охват",g.reach!=null?num(g.reach):null),b("сохранили",g.saved),b("переслали",g.shares),b("смотрят в среднем",g.avg!=null?g.avg+" с":null),b("ушли в первые 3 секунды",g.skip!=null?g.skip+"%":null)].filter(Boolean);
+ const est=Object.values(v.pf).some(z=>(z.r||[]).length>1),r1=el("div",{class:"plot"}),r2=el("div",{class:"plot"});
+ if(est)POSLE.push(()=>rost(r1,v));if(q.curve)POSLE.push(()=>curve(r2,q.curve,col(v.ch)));
+ const tab=el("table",{},el("thead",{},el("tr",{},...["Открыть","Просмотры","Лайки","Комментарии"].map(t=>el("th",{},t)))),el("tbody",{},Object.keys(PF).filter(p=>v.pf[p]).map(p=>{const z=v.pf[p];return el("tr",{},el("td",{},el("a",{href:z.url,target:"_blank",rel:"noopener noreferrer",style:"text-decoration:underline"},PF[p])),el("td",{},num(z.views),delta(z[F.per])),el("td",{},num(z.likes)),el("td",{},num(z.comments),z.dc>0?delta(z.dc):null))})));
+ const polno=chisto(v.title);
+ return[imya(v),el("div",{class:"rolik"},kart(v,1),el("div",{},el("span",{class:"big"},num(vsum(v,"views"))),el("p",{style:"margin:4px 0 12px"},prosm(vsum(v,"views")<1e4?vsum(v,"views"):5)+" всего, ",el("span",{class:d>0?"up":""},(d?plus(d):"0")+" "+perT())),
+    el("p",{class:"muted",style:"margin:0"},dot(v.ch),el("a",{href:"#/kanal/"+v.ch},c.name),", вышел "+dt(pub(v),1)+(y.sec?", длина "+(y.sec>180?Math.round(y.sec/60)+"\u00a0мин":y.sec+"\u00a0с"):"")),x>=2?el("span",{class:"raz"},"в "+raz(x)+" больше обычного"):null,
+    el("div",{class:"sh",style:"margin-top:26px"},tab.cloneNode(true))),el("div",{class:"shir uz"},tab)),
+  polno!==imya(v)?el("p",{class:"muted txt",style:"margin:20px 0 0"},"Полное название: "+polno):null,
+  razdel("Как смотрят на YouTube",null,kak.length?el("div",{class:"facts"},kak):el("p",{class:"muted"},"YouTube ещё считает, обычно это 2–3 дня после выхода."),
+   q.drops&&q.drops.length?el("p",{},"Сильнее всего уходят: "+q.drops.join("; ")+"."):null),
+  q.curve?razdel("Сколько зрителей остаётся",null,r2,el("p",{class:"muted"},"По секундам. Больше 100% значит, что момент пересматривают.")):null,
+  est?razdel("Как набирались просмотры",null,r1):null,vig.length?razdel("Instagram подробно",null,el("div",{class:"facts"},vig)):null];
+}
+
+// ---------- План ----------
+function vyhody(k){return(D.plan||[]).filter(p=>p.t>Date.now()/1e3&&kan(p.ch)&&(!k||p.ch===k)).sort((a,b)=>a.t-b.t).map(p=>({...p,im:imya({name:p.name}),gde:p.pf}))}
 function plan(){
- const n=Date.now()/1e3,nm=Object.fromEntries(D.channels.map(c=>[c.key,c.name])),G={},hm=t=>dt(t,1).split(", ")[1];
- for(const p of(D.plan||[]).filter(p=>p.t>n&&(F.ch==="all"||p.ch===F.ch)).sort((a,b)=>a.t-b.t)){const k=dt(p.t)+p.ch+p.name;(G[k]=G[k]||{...p,when:[]}).when.push(...p.pf.map(q=>q==="ig"?"Instagram вечером":PF[q]+" "+hm(p.t)))}
- const x=Object.values(G).slice(0,6);
- $("skoro").hidden=!x.length;
- $("plan").replaceChildren(...x.map(p=>el("li",{},el("span",{class:"nm"},p.name),el("span",{class:"sub"},dt(p.t)+": "+p.when.join(", ")),el("span",{class:"sub"},el("span",{class:"dot",style:"background:"+col(p.ch)}),nm[p.ch]))));
+ const G=new Map();for(const p of vyhody()){const s=sutok(p.t);G.has(s)||G.set(s,[]);G.get(s).push(p)}
+ const zap=D.channels.filter(c=>!c.pause).map(c=>{const a=vyhody(c.key),y=a.filter(p=>p.gde.includes("yt")),t=a.filter(p=>p.gde.includes("tt")),f=(x)=>x.length?[x.length+" "+rolikov(x.length),el("span",{class:"sub"},"до "+dt(x.at(-1).t))]:el("span",{style:"color:var(--warn)"},"пусто");return el("tr",{},el("td",{},el("div",{class:"kn"},logo(c),el("a",{href:"#/kanal/"+c.key},el("b",{},c.name)))),el("td",{},f(y)),el("td",{},c.links.tt||c.links.ig?f(t):"—"))});
+ const den=(s,x)=>{const d=new Date(x[0].t*1e3);return el("div",{class:"den"},el("div",{},el("h2",{},s===0?"Сегодня":s===1?"Завтра":DNP[d.getDay()][0].toUpperCase()+DNP[d.getDay()].slice(1)),el("span",{class:"muted"},d.getDate()+" "+MESP[d.getMonth()])),
+   el("ul",{class:"plan"},x.map(p=>el("li",{},el("span",{class:"w"},el("b",{},hm(p.t))),el("div",{},el("span",{class:"nm"},p.im),el("span",{class:"sub"},dot(p.ch),cln(p.ch))),el("span",{class:"sub"},p.gde.map(q=>q==="ig"?"Instagram вечером":PF[q]).join(", "))))))};
+ return["План",razdel("Запас роликов",null,el("table",{},el("thead",{},el("tr",{},el("th",{},"Канал"),el("th",{},"YouTube"),el("th",{},"TikTok и Instagram"))),el("tbody",{},zap))),
+  razdel("По дням",null,G.size?el("div",{},[...G].map(([s,x])=>den(s,x))):el("p",{class:"muted"},"Впереди ничего не запланировано."))];
 }
-function card(c){
- const vs=vids(c.key),r=[],H=(D.hours||{ch:{}}).ch[c.key];
- if(c.pause&&F.ch==="all")return el("div",{class:"card thin"},el("span",{},el("span",{class:"dot",style:"background:"+col(c.key)}),el("b",{},c.name),el("span",{class:"muted"}," на паузе")),
-  el("span",{},el("b",{},num(sum(vs,v=>vsum(v,"views"))))," просмотров ",el("span",{class:"up"},plus(sum(vs,v=>vsum(v,F.per))))),el("span",{},el("b",{},num(subs(c.key,"n")))," подписчиков"),el("span",{},el("b",{},String(vs.length))," "+slovo(vs.length,"ролик","ролика","роликов")));
- for(const p in PF){const x=vs.map(v=>v.pf[p]).filter(Boolean),s=(D.subs[c.key]||{})[p];if(!c.links[p])continue;
-  r.push(el("tr",{},el("td",{},el("a",{href:PROF[p](c.links[p]),target:"_blank",rel:"noopener noreferrer"},PF[p])),el("td",{},num(x.length?sum(x,i=>i.views):0),delta(sum(x,i=>i[F.per]))),el("td",{},num(p==="tt"?D.hearts[c.key]:x.length?sum(x,i=>i.likes):0)),el("td",{},s?num(s.n):"—",s&&s[F.per]?delta(s[F.per]):null)))}
- return el("div",{class:"card"},el("div",{class:"ch"},c.logo?el("img",{src:c.logo,alt:""}):null,el("div",{},el("h2",{},el("span",{class:"dot",style:"background:"+col(c.key)}),c.name),c.pause||c.about?el("span",{class:"muted"},[c.about,c.pause&&"на паузе"].filter(Boolean).join(", ")):null),
-   el("div",{class:"sum"},el("b",{},num(sum(vs,v=>vsum(v,"views")))),delta(sum(vs,v=>vsum(v,F.per))))),
-  el("table",{},el("thead",{},el("tr",{},...["","Просмотры","Лайки","Подписчики"].map(t=>el("th",{},t)))),el("tbody",{},r)),F.ch==="all"&&H&&sum(H,x=>x)?spark(H,c.key):null);
+
+// ---------- Деньги ----------
+const FEV=()=>D.now>=Date.UTC(2027,1,1)/1e3;
+function doMon(c){
+ const N=FEV()?20e6:10e6,g=new Date((D.now-90*86400)*1e3).toISOString().slice(0,10),d=(D.daily[c.key]||[]).length&&D.daily[c.key],z=d?sum(d.filter(r=>r.t>=g),r=>r.engaged):sum(vids(c.key).filter(v=>v.pf.yt&&!(v.pf.yt.sec>180)),v=>v.pf.yt.views);
+ const met=(t,n,all)=>el("div",{},el("b",{},num(n))," из "+t,el("div",{class:"pol"},n>0?el("i",{style:"width:"+Math.min(100,100*n/all)+"%;background:"+col(c.key)}):null));
+ return el("div",{class:"met"},met("1\u202f000 подписчиков",((D.subs[c.key]||{}).yt||{}).n||0,1e3),met(N/1e6+" млн просмотров Shorts за 90 дней",z,N));
 }
+function dengi(){
+ return["Деньги",el("p",{class:"txt",style:"margin:8px 0 0"},"Сколько осталось до монетизации YouTube. Каналу нужны и подписчики, и просмотры."),
+  ...D.channels.filter(c=>c.links.yt&&!c.pause).map(c=>el("section",{style:"margin-top:32px"},el("div",{class:"kn",style:"margin-bottom:12px"},logo(c),el("h2",{},el("a",{href:"#/kanal/"+c.key,style:"text-decoration:none"},c.name))),doMon(c))),
+  razdel("Как считается",null,el("div",{class:"txt"},el("p",{},"YouTube засчитывает не все просмотры: повторы и быстрые пролистывания не идут в счёт. Засчитанные приходят с опозданием на 2–3 дня. Пока их нет, здесь показаны все просмотры."),el("p",{},"Вместо просмотров Shorts подойдут "+(FEV()?"8\u202f000":"4\u202f000")+" часов просмотра длинных видео за год."),FEV()?null:el("p",{},"С 1 февраля 2027 просмотров и часов нужно вдвое больше.")))];
+}
+
+// ---------- графики ----------
 const nice=m=>{const p=10**Math.floor(Math.log10(m||1));for(const k of[1,2,2.5,5,10])if(k*p>=m)return k*p;return 10*p};
 function tipAt(box,tip,x,W){tip.hidden=false;const w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(W-w,x+14+w>W?x-w-14:x+14))+"px";tip.style.top="4px"}
-function spark(H,k){
- const n=H.length,top=Math.max(...H,1),s=sv("svg",{class:"spark",viewBox:`0 0 ${n*6} 34`,preserveAspectRatio:"none","aria-hidden":"true"});
- H.forEach((v,i)=>{const h=v?Math.max(1.5,32*v/top):1;s.append(sv("rect",{x:i*6,y:34-h,width:4.5,height:h,fill:v?col(k):"var(--line)"}))});
- return el("div",{},s,el("div",{class:"sparkt"},"Двое суток по часам, максимум "+num(top)+" в час"));
-}
-function graf(){
- const chas=F.gr==="h"&&D.hours,box=$("days"),inch=k=>F.ch==="all"||F.ch===k,m={},DN=["вс","пн","вт","ср","чт","пт","сб"];let ds=[],keys;
- $("grt").textContent=chas?"Новые просмотры по часам":"YouTube: просмотры по дням";
- $("fgr").replaceChildren(...[["h","По часам"],["d","По дням"]].map(([k,t])=>el("button",{type:"button","aria-pressed":String(F.gr===k),on:{click(){F.gr=k;graf()}}},t)));
+function grafik(vid,k){
+ const chas=vid==="h",box=el("div",{class:"plot"}),m={},t=chas?"Новые просмотры по часам, двое суток":"YouTube по дням",inch=c=>!k||c===k;let ds=[],keys;
  if(chas){
-  const st=Math.min(...Object.values(D.start));keys=D.channels.map(c=>c.key).filter(k=>inch(k)&&sum(chas.ch[k]||[],x=>x));
-  for(let i=0;i<48;i++){const t=chas.t0+i*3600;if(t+3600>st)m[t]=Object.fromEntries(keys.map(k=>[k,chas.ch[k][i]]))}
+  const H=D.hours||{ch:{}},st=Math.min(...Object.values(D.start));keys=D.channels.map(c=>c.key).filter(c=>inch(c)&&sum(H.ch[c]||[],x=>x));
+  for(let i=0;i<48;i++){const h=H.t0+i*3600;if(h+3600>st)m[h]=Object.fromEntries(keys.map(c=>[c,H.ch[c][i]]))}
   ds=keys.length?Object.keys(m).map(Number).sort((a,b)=>a-b):[];
  }else{
-  keys=D.channels.map(c=>c.key).filter(k=>D.daily[k]&&inch(k));for(const k of keys)for(const r of D.daily[k])(m[r.t]=m[r.t]||{})[k]=r.views;
+  keys=D.channels.map(c=>c.key).filter(c=>D.daily[c]&&inch(c));for(const c of keys)for(const r of D.daily[c])(m[r.t]=m[r.t]||{})[c]=r.views;
   ds=Object.keys(m).sort();while(ds.length&&!sum(Object.values(m[ds[0]]),x=>x))ds.shift();ds=ds.slice(-31);
  }
- $("leg").replaceChildren(...(keys.length>1?keys.map(k=>el("span",{},el("span",{class:"dot",style:"background:"+col(k)}),cln(k))):[]));$("daysnote").textContent="";
- if(!ds.length){box.replaceChildren(el("p",{class:"muted"},chas?"За двое суток новых просмотров нет.":keys.length?"YouTube ещё считает первые дни, обычно это 2–3 дня после выхода ролика.":"Для этого канала статистики по дням нет: нужен вход в YouTube этого канала."));return}
- const W=Math.max(280,box.clientWidth),HH=230,L=48,B=24,T=20,top=nice(Math.max(4,...ds.map(d=>sum(Object.values(m[d]),x=>x)))),y=v=>T+(HH-T-B)*(1-v/top),bw=(W-L)/ds.length,w=Math.min(24,bw*.7);
- const chs=t=>new Date(t*1e3).getHours(),stp=[2,3,4,6,8,12,24].find(k=>k*bw>=54)||24,mod=Math.ceil(ds.length/(W/64)),den=d=>{const x=d.split("-");return+x[2]+" "+MES[x[1]-1]};
+ const den=d=>{const x=d.split("-");return+x[2]+" "+MES[x[1]-1]};
+ if(ds.length)POSLE.push(()=>stolby(box,{ds,m,keys,chas,den,t}));
+ else box.append(el("p",{class:"muted"},chas?"За двое суток новых просмотров нет.":keys.length||(k&&!kan(k).pause)?"YouTube ещё считает первые дни, обычно это 2–3 дня после выхода ролика.":"Для этого канала статистики по дням нет: нужен вход в YouTube этого канала."));
+ return el("div",{},el("div",{class:"gt"},t),keys.length>1?el("div",{class:"leg"},keys.map(c=>el("span",{},dot(c),cln(c)))):el("div",{style:"height:8px"}),box,ds.length&&!chas?el("div",{class:"muted",style:"margin-top:6px"},"Есть данные по "+den(ds.at(-1))+", более свежие дни YouTube ещё считает."):null);
+}
+function stolby(box,{ds,m,keys,chas,den,t}){
+ const W=Math.max(260,box.clientWidth),HH=chas?210:230,L=46,B=24,T=10,top=nice(Math.max(4,...ds.map(d=>sum(Object.values(m[d]),x=>x)))),y=v=>T+(HH-T-B)*(1-v/top),bw=(W-L)/ds.length,w=Math.min(24,bw*.72);
+ const chs=t=>new Date(t*1e3).getHours(),stp=[2,3,4,6,8,12,24].find(k=>k*bw>=54)||24,mod=Math.ceil(ds.length/(W/64));
  const pod=(d,i)=>chas?(chs(d)%stp?null:chs(d)?chs(d)+":00":dt(d)):(ds.length-1-i)%mod?null:den(d);
  const pol=d=>chas?DN[new Date(d*1e3).getDay()]+", "+dt(d)+", "+chs(d)+":00–"+(chs(d)+1)%24+":00":DN[new Date(d+"T12:00").getDay()]+", "+den(d);
- const s=sv("svg",{viewBox:`0 0 ${W} ${HH}`,height:HH,role:"img","aria-label":$("grt").textContent}),tip=el("div",{class:"tip"});tip.hidden=true;
- for(let i=0;i<=4;i++){const v=top*i/4;s.append(sv("line",{x1:L,x2:W,y1:y(v),y2:y(v),stroke:"var(--line)"}),Object.assign(sv("text",{x:L-8,y:y(v)+4,"text-anchor":"end"}),{textContent:num(Math.round(v))}))}
+ const s=sv("svg",{viewBox:`0 0 ${W} ${HH}`,height:HH,role:"img","aria-label":t}),tip=el("div",{class:"tip"});tip.hidden=true;
+ for(let i=0;i<=4;i+=2){const v=top*i/4;s.append(sv("line",{x1:L,x2:W,y1:y(v),y2:y(v),stroke:"var(--line)"}),Object.assign(sv("text",{x:L-8,y:y(v)+4,"text-anchor":"end"}),{textContent:num(Math.round(v))}))}
  ds.forEach((d,i)=>{const cx=L+bw*(i+.5),g=sv("g",{});let a=0;const on=keys.filter(k=>m[d][k]);
   on.forEach((k,j)=>{const v=m[d][k],y1=y(a+v),y0=y(a)-(j?Math.min(2,(y(a)-y1)/2):0),h=Math.max(1,y0-y1),r=j===on.length-1?Math.min(4,h,w/2):0;
    g.append(sv("path",{fill:col(k),d:`M${cx-w/2},${y0}V${y0-h+r}q0,${-r} ${r},${-r}H${cx+w/2-r}q${r},0 ${r},${r}V${y0}Z`}));a+=v});
   s.append(g);const p=pod(d,i);if(p&&cx>L+8&&cx<W-14)s.append(Object.assign(sv("text",{x:cx,y:HH-6,"text-anchor":"middle"}),{textContent:p}));
   const hit=sv("rect",{x:L+bw*i,y:0,width:bw,height:HH,fill:"transparent"});
-  const show=()=>{s.querySelectorAll("g").forEach(q=>q.setAttribute("opacity",q===g?1:.45));tip.replaceChildren(el("div",{class:"muted"},pol(d)),el("div",{},el("b",{},num(a))," всего"),...(keys.length>1?on.slice().reverse().map(k=>el("div",{},el("i",{style:"background:"+col(k)}),el("b",{},num(m[d][k]))," "+cln(k))):[]));tipAt(box,tip,cx,W)};
+  const show=()=>{s.querySelectorAll("g").forEach(q=>q.setAttribute("opacity",q===g?1:.45));tip.replaceChildren(el("div",{class:"muted"},pol(d)),el("div",{},el("b",{},num(a)),keys.length>1?" всего":" "+prosm(a)),...(keys.length>1?on.slice().reverse().map(k=>el("div",{},dot(k),el("b",{},num(m[d][k]))," "+cln(k))):[]));tipAt(box,tip,cx,W)};
   hit.addEventListener("pointerenter",show);hit.addEventListener("pointerdown",show);s.append(hit)});
  s.addEventListener("pointerleave",()=>{tip.hidden=true;s.querySelectorAll("g").forEach(q=>q.setAttribute("opacity",1))});
  box.replaceChildren(s,tip);
- $("daysnote").textContent=chas?"Все площадки вместе. TikTok и Instagram проверяются раз в два часа, поэтому их просмотры приходят порциями.":"Есть данные по "+den(ds.at(-1))+", более свежие дни YouTube ещё считает.";
-}
-function obychno(v){
- const y=v.pf.yt;if(!y||y.sec>180)return null;const a=vids(v.ch).filter(x=>x!==v&&x.pf.yt&&!(x.pf.yt.sec>180)&&D.now-x.pf.yt.pub>2*86400).map(x=>x.pf.yt.views).sort((p,q)=>p-q);
- if(a.length<3)return null;const n=a.length,o=n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;return o?y.views/o:null;
-}
-function cel(){
- const cs=D.channels.filter(c=>c.links.yt&&!c.pause&&(F.ch==="all"||c.key===F.ch)),fev=D.now>=Date.UTC(2027,1,1)/1e3,N=fev?20e6:10e6,g=new Date((D.now-90*86400)*1e3).toISOString().slice(0,10);
- $("cels").hidden=!cs.length;
- const met=(t,n,all,k)=>el("div",{},el("b",{},num(n))," из "+t,el("div",{class:"pol"},n>0?el("i",{style:"width:"+Math.min(100,100*n/all)+"%;background:"+col(k)}):null));
- $("cel").replaceChildren(...cs.map(c=>{const d=(D.daily[c.key]||[]).length&&D.daily[c.key],z=d?sum(d.filter(r=>r.t>=g),r=>r.engaged):sum(vids(c.key).filter(v=>v.pf.yt&&!(v.pf.yt.sec>180)),v=>v.pf.yt.views);
-  return el("div",{},el("h3",{},el("span",{class:"dot",style:"background:"+col(c.key)}),c.name),el("div",{class:"met"},met("1\u202f000 подписчиков",((D.subs[c.key]||{}).yt||{}).n||0,1e3,c.key),met(N/1e6+" млн "+(d?"засчитанных ":"")+"просмотров Shorts за 90 дней",z,N,c.key)))}));
- $("celn").textContent="Нужны и подписчики, и просмотры. Просмотры Shorts можно заменить "+(fev?"8\u202f000":"4\u202f000")+" часов просмотра длинных видео за год."+(fev?"":" С 1 февраля 2027 просмотров и часов нужно вдвое больше.")+" YouTube засчитывает не все просмотры: повторы и быстрые пролистывания не идут в счёт, а сами засчитанные приходят с опозданием на 2–3 дня. Для каналов без входа в YouTube показаны все просмотры.";
-}
-function table(){
- const nm=Object.fromEntries(D.channels.map(c=>[c.key,c.name])),deep=v=>D.deep[(v.pf.yt||{}).id]||{};
- const pub=v=>Math.min(...Object.values(v.pf).map(x=>x.pub||9e9));
- const C=[["name","Ролик",v=>-pub(v)],["yt","YouTube",v=>(v.pf.yt||{}).views,1],["tt","TikTok",v=>(v.pf.tt||{}).views,1],["ig","Instagram",v=>(v.pf.ig||{}).views,1],["sum","Всего",v=>vsum(v,"views")],["per","Прирост",v=>vsum(v,F.per)],["h","В час",v=>(v.pf.yt||{}).h,1],["avgp","Досмотр",v=>deep(v).avgp,1]];
- const f=C.find(c=>c[0]===F.sort)[2],vs=vids().sort((a,b)=>F.dir*((f(a)??-1e12)-(f(b)??-1e12)));
- const head=el("tr",{},C.map(c=>el("th",{class:c[3]?"sh":null,"aria-sort":F.sort===c[0]?(F.dir<0?"descending":"ascending"):null},el("button",{type:"button",on:{click(){if(F.sort===c[0])F.dir*=-1;else{F.sort=c[0];F.dir=c[0]==="name"?1:-1}table()}}},c[1]+(F.sort===c[0]?(F.dir<0?" ↓":" ↑"):"")))));
- const rows=[];
- for(const v of F.vse?vs:vs.slice(0,12)){const q=deep(v),x=obychno(v),o=F.open===v.key,tog=()=>{F.open=o?null:v.key;table()};
-  rows.push(el("tr",{class:"v",tabindex:0,"aria-expanded":String(o),on:{click:tog,keydown(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tog()}}}},
-   el("td",{},el("div",{class:"rl"},oblozhka(v),el("div",{},el("span",{class:"dot",style:"background:"+col(v.ch),title:nm[v.ch]}),el("span",{class:"nm"},v.name||v.title),el("span",{class:"sub"},(F.ch==="all"?nm[v.ch]+", ":"")+dt(pub(v))),x>=2?el("span",{class:"live"},"в "+raz(x)+" больше обычного"):null,el("span",{class:"sub uz"},Object.keys(PF).filter(p=>v.pf[p]).map(p=>PF[p]+" "+num(v.pf[p].views)).join(" · "))))),
-   ...["yt","tt","ig"].map(p=>el("td",{class:"sh"},v.pf[p]?num(v.pf[p].views):"—")),
-   el("td",{},el("b",{},num(vsum(v,"views")))),el("td",{},delta(vsum(v,F.per))),el("td",{class:"sh"},(v.pf.yt||{}).h!=null?(v.pf.yt.h>=10?el("span",{class:"up"},num(Math.round(v.pf.yt.h))):num(Math.round(v.pf.yt.h))):"—"),el("td",{class:"sh"},q.avgp!=null?q.avgp+"%":"—")));
-  if(o)rows.push(el("tr",{class:"more"},el("td",{colspan:8},more(v,q))));
- }
- $("rol").replaceChildren(el("table",{},el("thead",{},head),el("tbody",{},rows)),vs.length>12?el("button",{class:"lnk",type:"button",on:{click(){F.vse=!F.vse;table()}}},F.vse?"Свернуть":"Показать все, ещё "+(vs.length-12)):"");
- const ov=vs.find(v=>v.key===F.open);if(ov){if($("curve"))curve($("curve"),deep(ov).curve);if($("rost"))rost($("rost"),ov)}
-}
-function oblozhka(v){
- const y=v.pf.yt;if(!y)return el("span",{class:"obl"});
- return el("img",{class:"obl",src:"https://i.ytimg.com/vi/"+y.id+"/mqdefault.jpg",alt:"",loading:"lazy",width:34,height:60,on:{error(){this.removeAttribute("src")}}});
-}
-function more(v,q){
- const y=v.pf.yt||{},g=D.deep[(v.pf.ig||{}).id],b=(t,x)=>x==null?null:el("span",{},el("b",{},x)," "+t);
- return el("div",{},v.name?el("div",{class:"muted"},v.title):null,
-  el("div",{class:"facts"},Object.keys(PF).filter(p=>v.pf[p]).map(p=>el("a",{href:v.pf[p].url,target:"_blank",rel:"noopener noreferrer"},"Открыть в "+PF[p]))),
-  el("div",{class:"facts"},b("лайков"+(v.pf.tt?" без TikTok":""),num(vsum(v,"likes"))),b("комментариев",num(vsum(v,"comments"))),b("подписались с YouTube",q.gained),b("репостов на YouTube",q.shares),q.avg!=null?b("смотрят в среднем"+(y.sec?" из "+y.sec+" с":""),q.avg+" с"):null,b("остались на 3-й секунде",q.s3!=null?q.s3+"%":null),b("досмотрели до конца",q.end!=null?q.end+"%":null)),
-  g?el("div",{class:"facts"},b("охват в Instagram",g.reach!=null?num(g.reach):null),b("сохранили",g.saved),b("переслали",g.shares),b("смотрят в среднем",g.avg!=null?g.avg+" с":null),b("ушли в первые 3 секунды",g.skip!=null?g.skip+"%":null)):null,
-  q.drops&&q.drops.length?el("div",{class:"muted"},"Сильнее всего уходят: "+q.drops.join("; ")):null,
-  Object.values(v.pf).some(x=>(x.r||[]).length>2)?el("div",{},el("div",{class:"muted",style:"margin-top:10px"},"Как набирались просмотры"),el("div",{class:"plot",id:"rost"})):null,
-  q.curve?el("div",{},el("div",{class:"muted",style:"margin-top:14px"},"Сколько зрителей остаётся, по секундам. Больше 100% значит, что пересматривают."),el("div",{class:"plot",id:"curve"})):el("div",{class:"muted"},"Кривой удержания пока нет: YouTube строит её через 2–3 дня после выхода."));
 }
 function rost(box,v){
- const S=Object.keys(PF).filter(p=>((v.pf[p]||{}).r||[]).length>1).map((p,i)=>({p,r:v.pf[p].r.concat([[Math.max((D.status[p]||{}).ok||0,v.pf[p].r.at(-1)[0]),v.pf[p].views]]),c:"var(--c"+Object.keys(PF).indexOf(p)+")"}));
- if(!S.length)return;const W=Math.max(260,box.clientWidth),H=190,L=48,B=24,T=12,R=10,a=Math.min(...S.map(s=>s.r[0][0])),b=Math.max(...S.map(s=>s.r.at(-1)[0])),top=nice(Math.max(...S.flatMap(s=>s.r.map(q=>q[1])),4)),x=t=>L+(W-L-R)*(t-a)/((b-a)||1),y=n=>T+(H-T-B)*(1-n/top);
- const s=sv("svg",{viewBox:`0 0 ${W} ${H}`,height:H,role:"img","aria-label":"Рост просмотров"}),tip=el("div",{class:"tip"});tip.hidden=true;
+ const VID={yt:[col(v.ch),"","solid"],tt:["var(--ink2)","7 5","dashed"],ig:["var(--ink)","2 4","dotted"]};   // цвет канала у YouTube, остальные различаются штрихом
+ const S=Object.keys(PF).filter(p=>((v.pf[p]||{}).r||[]).length>1).map(p=>({p,r:v.pf[p].r.concat([[Math.max((D.status[p]||{}).ok||0,v.pf[p].r.at(-1)[0]),v.pf[p].views]]),c:VID[p][0],s:VID[p][1],k:VID[p][2]}));
+ if(!S.length)return;const W=Math.max(260,box.clientWidth),H=200,L=46,B=24,T=12,R=10,a=Math.min(...S.map(s=>s.r[0][0])),b=Math.max(...S.map(s=>s.r.at(-1)[0])),top=nice(Math.max(...S.flatMap(s=>s.r.map(q=>q[1])),4)),x=t=>L+(W-L-R)*(t-a)/((b-a)||1),y=n=>T+(H-T-B)*(1-n/top);
+ const s=sv("svg",{viewBox:`0 0 ${W} ${H}`,height:H,role:"img","aria-label":"Рост просмотров"}),tip=el("div",{class:"tip"}),ln=z=>el("i",{style:"border-top:2px "+z.k+" "+z.c});tip.hidden=true;
  for(let i=0;i<=4;i+=2)s.append(sv("line",{x1:L,x2:W-R,y1:y(top*i/4),y2:y(top*i/4),stroke:"var(--line)"}),Object.assign(sv("text",{x:L-8,y:y(top*i/4)+4,"text-anchor":"end"}),{textContent:num(Math.round(top*i/4))}));
  const k=Math.max(2,Math.min(6,Math.floor(W/110)));for(let i=0;i<k;i++){const t=a+(b-a)*i/(k-1);s.append(Object.assign(sv("text",{x:x(t),y:H-6,"text-anchor":i?i===k-1?"end":"middle":"start"}),{textContent:dt(t,b-a<4*86400)}))}
- for(const z of S)s.append(sv("path",{d:"M"+z.r.map(q=>x(q[0]).toFixed(1)+","+y(q[1]).toFixed(1)).join("L"),fill:"none",stroke:z.c,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}));
+ for(const z of S)s.append(sv("path",{d:"M"+z.r.map(q=>x(q[0]).toFixed(1)+","+y(q[1]).toFixed(1)).join("L"),fill:"none",stroke:z.c,"stroke-width":2,"stroke-dasharray":z.s||"none","stroke-linejoin":"round","stroke-linecap":z.s?"butt":"round"}));
  const l=sv("line",{y1:T,y2:H-B,stroke:"var(--ink2)",visibility:"hidden"});s.append(l);const at=(r,t)=>{let q=null;for(const w of r)if(w[0]<=t)q=w[1];return q};
- const mv=e=>{const r=s.getBoundingClientRect(),px=Math.max(L,Math.min(W-R,(e.clientX-r.left)*W/r.width)),t=a+(b-a)*(px-L)/(W-L-R);l.setAttribute("x1",px);l.setAttribute("x2",px);l.setAttribute("visibility","visible");tip.replaceChildren(el("div",{class:"muted"},dt(t,1)),...S.map(z=>el("div",{},el("i",{style:"background:"+z.c}),el("b",{},num(at(z.r,t)))," "+PF[z.p])));tipAt(box,tip,px,W)};
+ const mv=e=>{const r=s.getBoundingClientRect(),px=Math.max(L,Math.min(W-R,(e.clientX-r.left)*W/r.width)),t=a+(b-a)*(px-L)/(W-L-R);l.setAttribute("x1",px);l.setAttribute("x2",px);l.setAttribute("visibility","visible");tip.replaceChildren(el("div",{class:"muted"},dt(t,1)),...S.map(z=>el("div",{},ln(z),el("b",{},num(at(z.r,t)))," "+PF[z.p])));tipAt(box,tip,px,W)};
  s.addEventListener("pointermove",mv);s.addEventListener("pointerdown",mv);s.addEventListener("pointerleave",()=>{tip.hidden=true;l.setAttribute("visibility","hidden")});
- box.replaceChildren(...(S.length>1?[el("div",{class:"leg"},S.map(z=>el("span",{},el("span",{class:"dot",style:"background:"+z.c}),PF[z.p])))]:[]),s,tip);
+ box.replaceChildren(...(S.length>1?[el("div",{class:"leg"},S.map(z=>el("span",{},ln(z),PF[z.p])))]:[]),s,tip);
 }
-function curve(box,c){
- if(!c)return;const W=Math.max(260,box.clientWidth),H=180,L=48,B=24,T=10,R=8,mx=c[c.length-1][0],top=Math.max(100,Math.ceil(Math.max(...c.map(p=>p[1]))/50)*50),x=t=>L+(W-L-R)*t/mx,y=v=>T+(H-T-B)*(1-v/top);
+function curve(box,c,cv){
+ if(!c)return;const W=Math.max(260,box.clientWidth),H=180,L=46,B=24,T=10,R=8,mx=c[c.length-1][0],top=Math.max(100,Math.ceil(Math.max(...c.map(p=>p[1]))/50)*50),x=t=>L+(W-L-R)*t/mx,y=v=>T+(H-T-B)*(1-v/top);
  const s=sv("svg",{viewBox:`0 0 ${W} ${H}`,height:H,role:"img","aria-label":"Удержание по секундам"}),tip=el("div",{class:"tip"});tip.hidden=true;
  for(let v=0;v<=top;v+=50)s.append(sv("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:"var(--line)"}),Object.assign(sv("text",{x:L-8,y:y(v)+4,"text-anchor":"end"}),{textContent:v+"%"}));
  const st=[1,2,5,10,30,60,120].find(k=>mx/k<=W/60)||120;for(let t=0;t<=mx;t+=st)s.append(Object.assign(sv("text",{x:x(t),y:H-6,"text-anchor":"middle"}),{textContent:t+" с"}));
- s.append(sv("path",{d:"M"+c.map(p=>x(p[0]).toFixed(1)+","+y(p[1]).toFixed(1)).join("L"),fill:"none",stroke:"var(--c0)","stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}));
- const l=sv("line",{y1:T,y2:H-B,stroke:"var(--ink2)",visibility:"hidden"}),d=sv("circle",{r:4.5,fill:"var(--c0)",stroke:"var(--card)","stroke-width":2,visibility:"hidden"});s.append(l,d);
+ s.append(sv("path",{d:"M"+c.map(p=>x(p[0]).toFixed(1)+","+y(p[1]).toFixed(1)).join("L"),fill:"none",stroke:cv,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}));
+ const l=sv("line",{y1:T,y2:H-B,stroke:"var(--ink2)",visibility:"hidden"}),d=sv("circle",{r:4.5,fill:cv,stroke:"var(--page)","stroke-width":2,visibility:"hidden"});s.append(l,d);
  const mv=e=>{const r=s.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,p=c.reduce((a,b)=>Math.abs(x(b[0])-px)<Math.abs(x(a[0])-px)?b:a);l.setAttribute("x1",x(p[0]));l.setAttribute("x2",x(p[0]));d.setAttribute("cx",x(p[0]));d.setAttribute("cy",y(p[1]));l.setAttribute("visibility","visible");d.setAttribute("visibility","visible");tip.replaceChildren(el("b",{},p[1]+"%")," на "+String(p[0]).replace(".",",")+" с");tipAt(box,tip,x(p[0]),W)};
  s.addEventListener("pointermove",mv);s.addEventListener("pointerdown",mv);s.addEventListener("pointerleave",()=>{tip.hidden=true;l.setAttribute("visibility","hidden");d.setAttribute("visibility","hidden")});
  box.replaceChildren(s,tip);
@@ -300,14 +415,14 @@ async function getData(){
  const r=await fetch("data.enc",{cache:"no-store"});if(!r.ok)throw Error("net");const b=new Uint8Array(await r.arrayBuffer());let p;
  try{p=await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},KEY,b.slice(12))}catch(e){throw Error("key")}
  return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream("gzip"))).text())}
-function forma(t){KEY=null;D=null;document.querySelector("main").hidden=true;$("vhod").hidden=false;$("oshibka").textContent=t||"";$("login").focus()}
-async function load(){if(!KEY)return;try{D=await getData();$("vhod").hidden=true;document.querySelector("main").hidden=false;otmetka();draw()}
+function forma(t){KEY=null;D=null;$("app").hidden=true;$("vhod").hidden=false;$("oshibka").textContent=t||"";$("login").focus()}
+async function load(){if(!KEY)return;try{D=await getData();$("vhod").hidden=true;$("app").hidden=false;otmetka();draw()}
  catch(e){if(e.message==="key"){await idb("readwrite",s=>s.delete("d")).catch(()=>{});forma("Доступ изменился, войди ещё раз.")}else if(D)$("warn").replaceChildren(el("div",{class:"warn"},"⚠ Нет связи, на экране прежние цифры"));else forma("Не получилось загрузить цифры. Проверь интернет и обнови страницу.")}}
 $("vhod").addEventListener("submit",async e=>{e.preventDefault();const b=$("voyti");b.disabled=true;b.textContent="Проверяю…";$("oshibka").textContent="";
  try{KEY=await unwrap($("login").value,$("parol").value);if(KEY){$("parol").value="";await idb("readwrite",s=>s.put(KEY,"d")).catch(()=>{});await load()}else $("oshibka").textContent="Логин или пароль не подошёл."}
  catch(x){$("oshibka").textContent="Не получилось проверить. Проверь интернет и попробуй ещё раз."}
  b.disabled=false;b.textContent="Войти"});
-$("vyyti").addEventListener("click",async()=>{await idb("readwrite",s=>s.delete("d")).catch(()=>{});try{localStorage.removeItem("zahod")}catch(e){}BAZA=null;forma()});
+for(const b of document.querySelectorAll(".vyyti"))b.addEventListener("click",async()=>{await idb("readwrite",s=>s.delete("d")).catch(()=>{});try{localStorage.removeItem("zahod")}catch(e){}BAZA=null;forma()});
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>D&&draw(),150)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)ushel=Date.now();else{if(ushel&&Date.now()-ushel>18e5)BAZA=null;load()}});
 idb("readonly",s=>s.get("d")).catch(()=>null).then(k=>{KEY=k||null;k?load():forma()});
