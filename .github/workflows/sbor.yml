@@ -24,7 +24,7 @@ jobs:
         run: python sbor.py hist site
       - name: save
         run: |
-          cp index.html vhod.json manifest.webmanifest icon.png site/
+          cp index.html privacy.html vhod.json manifest.webmanifest icon.png site/
           cd hist && git init -q -b data && git config user.name bot && git config user.email bot@users.noreply.github.com
           git add -A && git commit -qm data
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$T" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" data
