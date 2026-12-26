@@ -84,6 +84,7 @@ svg text{fill:var(--ink2);font-size:12px}
 .nm{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cov .nm{margin-top:4px;line-height:1.3}
 .sub{display:block;font-size:14px;color:var(--ink2)}
+.otk{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--ink2);margin-top:2px;font-variant-numeric:tabular-nums}.otk span{display:inline-flex;align-items:center;gap:5px}.otk svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .raz{display:block;font-size:14px;color:var(--up);font-weight:600}
 
 /* каналы одной строкой */
@@ -258,10 +259,16 @@ function kart(v,b){
  const u=b?["oar2","oardefault","mqdefault"]:["mqdefault"];let i=0;const s=()=>"https://i.ytimg.com/vi/"+y.id+"/"+u[i]+".jpg";
  return el("img",{class:b?null:"obl",src:s(),alt:"",loading:"lazy",on:{error(){if(++i<u.length)this.src=s();else this.removeAttribute("src")}}});
 }
+// лайки и комментарии со всех площадок; TikTok по отдельным роликам их не отдаёт
+function otklik(v){
+ const P=Object.values(v.pf),zn=(k,d,a,b,c)=>{const x=P.filter(q=>q[k]!=null);if(!x.length)return null;const n=sum(x,q=>q[k]);return el("span",{role:"img","aria-label":num(n)+" "+slovo(n,a,b,c),title:num(n)+" "+slovo(n,a,b,c)},sv("svg",{viewBox:"0 0 24 24","aria-hidden":"true"},sv("path",{d})),num(n))};
+ const r=[zn("likes","M12 20.5S3.5 15.5 3.5 9.3A4.7 4.7 0 0 1 12 6.7a4.7 4.7 0 0 1 8.5 2.6c0 6.2-8.5 11.2-8.5 11.2z","лайк","лайка","лайков"),zn("comments","M4 5h16v11H11l-5 4v-4H4z","комментарий","комментария","комментариев")].filter(Boolean);
+ return r.length?el("div",{class:"otk"},r):null;
+}
 function cov(v,sey){
  const h=(v.pf.yt||{}).h,x=obychno(v),d=vsum(v,F.per);
  return el("a",{class:"cov",href:rhref(v)},kart(v,1),sey&&h>=10?el("b",{},num(Math.round(h))+" в час"):el("b",{},sey?plus(d):num(vsum(v,"views"))),
-  el("span",{class:"sub"},sey&&!(h>=10)?perT():d?plus(d)+" "+perT():"без изменений"),el("span",{class:"nm"},imya(v)),sey?el("span",{class:"sub"},dot(v.ch),cln(v.ch)):el("span",{class:"sub"},dt(pub(v))),x>=2?el("span",{class:"raz"},"в "+raz(x)+" больше обычного"):null);
+  el("span",{class:"sub"},sey&&!(h>=10)?perT():d?plus(d)+" "+perT():"без изменений"),el("span",{class:"nm"},imya(v)),sey?el("span",{class:"sub"},dot(v.ch),cln(v.ch)):el("span",{class:"sub"},dt(pub(v))),otklik(v),x>=2?el("span",{class:"raz"},"в "+raz(x)+" больше обычного"):null);
 }
 function obychno(v){
  const y=v.pf.yt;if(!y||y.sec>180)return null;const a=vids(v.ch).filter(x=>x!==v&&x.pf.yt&&!(x.pf.yt.sec>180)&&D.now-x.pf.yt.pub>2*86400).map(x=>x.pf.yt.views).sort((p,q)=>p-q);
@@ -306,7 +313,7 @@ function kanal(k){
 function roliki(k){
  const S=[["new","Новые",v=>pub(v)],["per","Растут",v=>vsum(v,F.per)],["sum","Популярные",v=>vsum(v,"views")],["avgp","Досмотр",v=>deep(v).avgp??-1],["st","Старт",v=>(sutki(v)||{n:-1}).n]],f=S.find(s=>s[0]===F.sort)[2],vs=vids(k).sort((a,b)=>f(b)-f(a)||pub(b)-pub(a)),n=15;
  const rows=(F.vse?vs:vs.slice(0,n)).map(v=>{const x=obychno(v),q=deep(v),h=(v.pf.yt||{}).h;return el("tr",{class:"v",on:{click(e){if(!e.target.closest("a"))location.hash=rhref(v)}}},
-   el("td",{},el("div",{class:"rl"},kart(v),el("div",{},el("a",{class:"nm",href:rhref(v)},imya(v)),el("span",{class:"sub"},k?null:[dot(v.ch),cln(v.ch)+", "],dt(pub(v))),x>=2?el("span",{class:"raz"},"в "+raz(x)+" больше обычного"):null,F.sort==="avgp"&&q.avgp!=null?el("span",{class:"sub uz"},"Досмотр "+q.avgp+"%"):null,F.sort==="st"&&sutki(v)?el("span",{class:"sub uz"},"За "+(sutki(v).h<24?chasov(sutki(v).h):"первые сутки")+" "+num(sutki(v).n)):null))),
+   el("td",{},el("div",{class:"rl"},kart(v),el("div",{},el("a",{class:"nm",href:rhref(v)},imya(v)),el("span",{class:"sub"},k?null:[dot(v.ch),cln(v.ch)+", "],dt(pub(v))),otklik(v),x>=2?el("span",{class:"raz"},"в "+raz(x)+" больше обычного"):null,F.sort==="avgp"&&q.avgp!=null?el("span",{class:"sub uz"},"Досмотр "+q.avgp+"%"):null,F.sort==="st"&&sutki(v)?el("span",{class:"sub uz"},"За "+(sutki(v).h<24?chasov(sutki(v).h):"первые сутки")+" "+num(sutki(v).n)):null))),
    el("td",{},el("b",{},num(vsum(v,"views"))),delta(vsum(v,F.per))),...Object.keys(PF).map(p=>el("td",{class:"sh"},v.pf[p]?num(v.pf[p].views):"—")),el("td",{class:"sh"},F.sort==="st"?(sutki(v)?[num(sutki(v).n),sutki(v).h<24?el("span",{class:"sub"},"пока "+chasov(sutki(v).h)):null]:"—"):h!=null?num(Math.max(0,Math.round(h))):"—"),el("td",{class:"sh"},q.avgp!=null?q.avgp+"%":"—"))});
  return["Ролики",el("div",{class:"filt"},el("nav",{class:"chips","aria-label":"Канал"},el("a",{class:"t",href:"#/roliki","aria-current":k?null:"true"},"Все"),D.channels.map(c=>el("a",{href:"#/roliki/"+c.key,"aria-current":k===c.key?"true":null},logo(c),c.name))),
    el("div",{id:"sort"},el("div",{class:"seg",role:"group","aria-label":"Что показать первым"},S.map(([i,t])=>el("button",{type:"button","aria-pressed":String(F.sort===i),on:{click(){F.sort=i;draw()}}},t))))),
@@ -324,7 +331,7 @@ function rolik(k){
  const tab=el("table",{},el("thead",{},el("tr",{},...["Открыть","Просмотры","Лайки","Комментарии"].map(t=>el("th",{},t)))),el("tbody",{},Object.keys(PF).filter(p=>v.pf[p]).map(p=>{const z=v.pf[p];return el("tr",{},el("td",{},el("a",{href:z.url,target:"_blank",rel:"noopener noreferrer",style:"text-decoration:underline"},PF[p])),el("td",{},num(z.views),delta(z[F.per])),el("td",{},num(z.likes)),el("td",{},num(z.comments),z.dc>0?delta(z.dc):null))})));
  const polno=chisto(v.title);
  return[imya(v),el("div",{class:"rolik"},kart(v,1),el("div",{},el("span",{class:"big"},num(vsum(v,"views"))),el("p",{style:"margin:4px 0 12px"},prosm(vsum(v,"views")<1e4?vsum(v,"views"):5)+" всего, ",el("span",{class:d>0?"up":""},(d?plus(d):"0")+" "+perT())),
-    el("p",{class:"muted",style:"margin:0"},dot(v.ch),el("a",{href:"#/kanal/"+v.ch},c.name),", вышел "+dt(pub(v),1)+(y.sec?", длина "+(y.sec>180?Math.round(y.sec/60)+"\u00a0мин":y.sec+"\u00a0с"):"")),x>=2?el("span",{class:"raz"},"в "+raz(x)+" больше обычного"):null,
+    el("p",{class:"muted",style:"margin:0"},dot(v.ch),el("a",{href:"#/kanal/"+v.ch},c.name),", вышел "+dt(pub(v),1)+(y.sec?", длина "+(y.sec>180?Math.round(y.sec/60)+"\u00a0мин":y.sec+"\u00a0с"):"")),otklik(v),x>=2?el("span",{class:"raz"},"в "+raz(x)+" больше обычного"):null,
     el("div",{class:"sh",style:"margin-top:26px"},tab.cloneNode(true))),el("div",{class:"shir uz"},tab)),
   polno!==imya(v)?el("p",{class:"muted txt",style:"margin:20px 0 0"},"Полное название: "+polno):null,
   blokStart(v),
