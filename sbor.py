@@ -52,7 +52,7 @@ def krug(proshloe, sayt, S, D, tokens, ig=None):
         st = r.kv(c, "status") or {}
         if y["channels"]: st["yt"] = {"ok": now, "err": None}
         if tokens:
-            st["vhod"] = [k for k, e in y["err"]]
+            st["vhod"] = [k for k, e in y["err"] if "вход" in e]               # разовый сбой Google не повод просить новый вход
             if not y["err"]:
                 st["deep"] = {"ok": now}
                 if deep: st["deep_try"] = now

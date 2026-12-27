@@ -230,7 +230,7 @@ function trevogi(){
  else if(old("tt",10))W.push("TikTok не обновлялся: цифры "+ago(st.tt.ok)+".");
  if(old("ig",10))W.push("Instagram не обновлялся: цифры "+ago(st.ig.ok)+".");
  if(old("yt",6))W.push("YouTube не обновлялся: цифры "+ago(st.yt.ok)+".");
- if((st.vhod||[]).length)W.push("Нужен новый вход в YouTube: просмотры идут, а удержание и подписчики остановились.");
+ if((st.vhod||[]).length)W.push("Нужен новый вход в YouTube для "+(st.vhod.length>1?"каналов ":"канала ")+st.vhod.filter(kan).map(k=>"«"+cln(k)+"»").join(", ")+": просмотры идут, а удержание и подписчики остановились.");
  else if(old("deep",48))W.push("Удержание и подписчики YouTube: "+ago(st.deep.ok)+".");
  if(Date.now()/1e3-D.now>4*3600)W.push("Сайт не обновлялся "+Math.round((Date.now()/1e3-D.now)/3600)+" ч.");
  $("warn").replaceChildren(...W.map(w=>el("div",{class:"warn"},"⚠ "+w)));

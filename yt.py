@@ -1,18 +1,31 @@
 """YouTube: официальный API через обычные запросы, без сторонних библиотек. Только чтение."""
-import datetime as dt, html, json, re, threading, time, urllib.parse, urllib.request
+import datetime as dt, html, json, re, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 DATA, AN = "https://www.googleapis.com/youtube/v3/", "https://youtubeanalytics.googleapis.com/v2/reports"
 
 
-def _get(url, tok=None, body=None):
+class NetVhoda(Exception): pass          # Google не принял сам вход: только тогда нужен новый
+
+
+def _get(url, tok=None, body=None, pauzy=(2, 6)):
     r = urllib.request.Request(url, data=urllib.parse.urlencode(body).encode() if body else None, headers={"User-Agent": "Mozilla/5.0", **({"Authorization": "Bearer " + tok} if tok else {})})
-    with urllib.request.urlopen(r, timeout=25) as x: return x.read().decode("utf-8")
+    for p in (*pauzy, None):                                              # у Google бывают минутные сбои: пробуем ещё дважды
+        try:
+            with urllib.request.urlopen(r, timeout=25) as x: return x.read().decode("utf-8")
+        except urllib.error.HTTPError as e:
+            if p is None or not (e.code >= 500 or e.code == 429): raise
+        except OSError:
+            if p is None: raise
+        time.sleep(p)
 
 
 def vhod(t):
     """t — словарь с client_id, client_secret, refresh_token. Возвращает короткий ключ на час."""
-    return json.loads(_get("https://oauth2.googleapis.com/token", body=dict(grant_type="refresh_token", client_id=t["client_id"], client_secret=t["client_secret"], refresh_token=t["refresh_token"])))["access_token"]
+    try: return json.loads(_get("https://oauth2.googleapis.com/token", body=dict(grant_type="refresh_token", client_id=t["client_id"], client_secret=t["client_secret"], refresh_token=t["refresh_token"])))["access_token"]
+    except urllib.error.HTTPError as e:
+        if e.code in (400, 401): raise NetVhoda from None
+        raise
 
 
 def api(tok, what, **p): return json.loads(_get(DATA + what + "?" + urllib.parse.urlencode(p), tok))
@@ -108,7 +121,7 @@ def vse(channels, tokens, deep):
                         with last: errs.append((key, "вход сделан не в тот канал"))
                 return key, x
             except Exception as e:
-                with last: errs.append((key, "нужен новый вход в YouTube" if getattr(e, "code", 0) in (400, 401) else type(e).__name__))
+                with last: errs.append((key, "нужен новый вход в YouTube" if isinstance(e, NetVhoda) else type(e).__name__ + (f"-{e.code}" if getattr(e, "code", None) else "")))
         try: return key, lenta(cid)
         except Exception as e:
             with last: errs.append((key, "лента: " + type(e).__name__))
